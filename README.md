@@ -1,20 +1,26 @@
 # Home Assistant Volcano Hybrid
+<!-- ha-marketplace:exclude-start -->
 [![hacs][hacs_badge]][hacs_url]
 [![Validate][validate_badge]][validate_url]
 
 [![gh_latest_release_badge]][gh_latest_release_url] 
 ![gh_release_date_badge]
 [![gh_issues_badge]][gh_issues_url]
+<!-- ha-marketplace:exclude-end -->
 
 A Storz & Bickel integration for Home Assistant using Bluetooth: Volcano Hybrid, Crafty / Crafty+, Venty and Veazy. Allows controlling core features via a single climate entity.
 
-![Climate entity](resources/climate_entity.png)
+[![Climate entity](resources/climate_entity.png)](https://savagenl.github.io/home-assistant-volcano-hybrid/dashboards/)
 
+_Try it live: the [dashboard examples](https://savagenl.github.io/home-assistant-volcano-hybrid/dashboards/) run in your browser against a made-up Volcano Hybrid._
+
+<!-- ha-marketplace:exclude-start -->
 ## Installing
 
 Install using HACS (click the button below if you have it installed), or download the repository and put the folder from `custom-components` in your `config/custom_components` folder.
 
 [![Open HACS Repository On MY](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
 ## Supported devices
 
@@ -35,6 +41,11 @@ If you own one of the untested devices, please open an issue with the diagnostic
 - If you have BLE adapters configured the device should be discovered automatically
 - Add it when it's found and start using the climate entity (for a Volcano Hybrid that is `climate.volcano_hybrid`).
 
+## Examples
+
+Ready-made dashboards, scripts (fill a bag, hands-free bag and whip sessions, party rounds), automations and temperature ladders live on the examples site, most of them as blueprints you can import with one click. The dashboards are live demos you can try in the browser.
+
+[![Open the examples site](https://img.shields.io/badge/Examples-dashboards%2C%20scripts%20%26%20automations-FF5722?style=for-the-badge&logo=homeassistant&logoColor=white)](https://savagenl.github.io/home-assistant-volcano-hybrid/)
 
 ## Usage
 
@@ -191,12 +202,6 @@ This integration follows standard integration removal:
 2. Open the three-dot menu of the config entry and select **Delete**.
 
 After removal the device keeps working standalone; no settings on the device itself need to be reset. If you installed through HACS you can then also remove the repository from HACS.
-
-# Example usage
-
-Ready-made dashboards, scripts (fill a bag, hands-free bag and whip sessions, party rounds), automations and temperature ladders live on the examples site, most of them as blueprints you can import with one click:
-
-[![Open the examples site](https://img.shields.io/badge/Examples-dashboards%2C%20scripts%20%26%20automations-FF5722?style=for-the-badge&logo=homeassistant&logoColor=white)](https://savagenl.github.io/home-assistant-volcano-hybrid/)
 
 [validate_url]: https://github.com/SavageNL/home-assistant-volcano-hybrid/actions/workflows/validate.yml
 [validate_badge]: https://github.com/SavageNL/home-assistant-volcano-hybrid/actions/workflows/validate.yml/badge.svg
