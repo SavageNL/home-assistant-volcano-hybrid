@@ -1,0 +1,106 @@
+# Made-up states for the live demos on the examples site: a Volcano Hybrid
+# heating up with the pump on. The entity ids, units, ranges and icons copy
+# what the integration creates; tests/test_docs_demos.py fails when an id
+# here or in examples/dashboards/ is not one the integration really has.
+- entity_id: climate.volcano_hybrid
+  state: heat
+  attributes:
+    friendly_name: Volcano Hybrid
+    hvac_modes: ["off", "heat"]
+    hvac_action: heating
+    min_temp: 40
+    max_temp: 230
+    target_temp_step: 1
+    current_temperature: 182
+    temperature: 185
+    fan_modes: ["off", "on"]
+    fan_mode: "on"
+    # TARGET_TEMPERATURE | FAN_MODE | TURN_OFF | TURN_ON
+    supported_features: 393
+- entity_id: sensor.volcano_hybrid_auto_off_time
+  state: "27"
+  attributes:
+    friendly_name: Volcano Hybrid Auto off time
+    device_class: duration
+    unit_of_measurement: min
+    icon: mdi:timer
+- entity_id: sensor.volcano_hybrid_current_on_time
+  state: "3"
+  attributes:
+    friendly_name: Volcano Hybrid Current on time
+    device_class: duration
+    unit_of_measurement: min
+    icon: mdi:timer
+- entity_id: sensor.volcano_hybrid_total_heat_time
+  state: "21480"
+  attributes:
+    friendly_name: Volcano Hybrid Total heat time
+    device_class: duration
+    state_class: total_increasing
+    unit_of_measurement: min
+    icon: mdi:timer
+- entity_id: sensor.volcano_hybrid_signal_strength
+  state: "-67"
+  attributes:
+    friendly_name: Volcano Hybrid Signal strength
+    device_class: signal_strength
+    state_class: measurement
+    unit_of_measurement: dBm
+- entity_id: binary_sensor.volcano_hybrid_connected
+  state: "on"
+  attributes:
+    friendly_name: Volcano Hybrid Connected
+    device_class: connectivity
+- entity_id: binary_sensor.volcano_hybrid_prv1_error
+  state: "off"
+  attributes:
+    friendly_name: Volcano Hybrid Prv1 error
+    device_class: problem
+- entity_id: binary_sensor.volcano_hybrid_prv2_error
+  state: "off"
+  attributes:
+    friendly_name: Volcano Hybrid Prv2 error
+    device_class: problem
+- entity_id: binary_sensor.volcano_hybrid_auto_shutdown_enabled
+  state: "on"
+  attributes:
+    friendly_name: Volcano Hybrid Auto shutdown enabled
+    icon: mdi:power
+- entity_id: number.volcano_hybrid_shut_off_time
+  state: "30"
+  attributes:
+    friendly_name: Volcano Hybrid Shut off time
+    device_class: duration
+    mode: box
+    min: 30
+    max: 360
+    step: 30
+    unit_of_measurement: min
+    icon: mdi:timer-stop-outline
+- entity_id: number.volcano_hybrid_led_brightness
+  state: "70"
+  attributes:
+    friendly_name: Volcano Hybrid LED Brightness
+    mode: slider
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    icon: mdi:brightness-5
+- entity_id: switch.volcano_hybrid_vibration_enabled
+  state: "on"
+  attributes:
+    friendly_name: Volcano Hybrid Vibration enabled
+- entity_id: switch.volcano_hybrid_showing_celsius
+  state: "on"
+  attributes:
+    friendly_name: Volcano Hybrid Showing celsius
+- entity_id: switch.volcano_hybrid_display_on_when_cooling
+  state: "off"
+  attributes:
+    friendly_name: Volcano Hybrid Display on when cooling
+- entity_id: button.volcano_hybrid_re_connect
+  state: unknown
+  attributes:
+    friendly_name: Volcano Hybrid (Re)connect
+    icon: mdi:bluetooth-connect

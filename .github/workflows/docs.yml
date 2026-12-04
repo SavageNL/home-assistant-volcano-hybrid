@@ -7,6 +7,7 @@ on:
     paths:
       - "docs/**"
       - "blueprints/**"
+      - "examples/**"
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - ".github/workflows/docs.yml"
@@ -16,6 +17,7 @@ on:
     paths:
       - "docs/**"
       - "blueprints/**"
+      - "examples/**"
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - ".github/workflows/docs.yml"

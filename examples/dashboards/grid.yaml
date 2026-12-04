@@ -1,0 +1,20 @@
+type: grid
+cards:
+  - type: heading
+    heading: Volcano Hybrid
+    heading_style: title
+    icon: mdi:volcano-outline
+    badges:
+      - type: entity
+        show_state: true
+        show_icon: true
+        entity: sensor.volcano_hybrid_auto_off_time
+  - type: thermostat
+    entity: climate.volcano_hybrid
+    features:
+      - style: icons
+        type: climate-hvac-modes
+      - style: icons
+        type: climate-fan-modes
+    show_current_as_primary: true
+    name: " "

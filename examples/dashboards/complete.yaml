@@ -1,0 +1,150 @@
+# --8<-- [start:demo-before-status-message]
+views:
+  - title: Volcano
+    icon: mdi:volcano-outline
+    type: sections
+    max_columns: 2
+    sections:
+      # ---------- Control (works out of the box) ----------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Volcano Hybrid
+            heading_style: title
+            icon: mdi:volcano-outline
+            badges:
+              - type: entity
+                entity: sensor.volcano_hybrid_auto_off_time
+                show_state: true
+                show_icon: true
+              - type: entity
+                entity: binary_sensor.volcano_hybrid_connected
+                show_state: true
+                show_icon: true
+          - type: thermostat
+            entity: climate.volcano_hybrid
+            show_current_as_primary: true
+            name: " "
+            features:
+              - style: icons
+                type: climate-hvac-modes
+              - style: icons
+                type: climate-fan-modes
+
+      # ---------- Presets (works out of the box: climate.set_temperature) ----------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Presets
+            heading_style: subtitle
+            icon: mdi:thermometer
+          - type: button
+            name: "179"
+            icon: mdi:thermometer-low
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_temperature
+              target:
+                entity_id: climate.volcano_hybrid
+              data:
+                hvac_mode: heat
+                temperature: 179
+          - type: button
+            name: "185"
+            icon: mdi:thermometer
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_temperature
+              target:
+                entity_id: climate.volcano_hybrid
+              data:
+                hvac_mode: heat
+                temperature: 185
+          - type: button
+            name: "191"
+            icon: mdi:thermometer
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_temperature
+              target:
+                entity_id: climate.volcano_hybrid
+              data:
+                hvac_mode: heat
+                temperature: 191
+          - type: button
+            name: "199"
+            icon: mdi:thermometer
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_temperature
+              target:
+                entity_id: climate.volcano_hybrid
+              data:
+                hvac_mode: heat
+                temperature: 199
+          - type: button
+            name: "209"
+            icon: mdi:thermometer-high
+            tap_action:
+              action: perform-action
+              perform_action: climate.set_temperature
+              target:
+                entity_id: climate.volcano_hybrid
+              data:
+                hvac_mode: heat
+                temperature: 209
+
+      # ---------- Status (Connected works OOTB; PRV/runtime need enabling) ----------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Status
+            heading_style: subtitle
+            icon: mdi:heart-pulse
+          # --8<-- [end:demo-before-status-message]
+          - type: markdown
+            content: |
+              {% if is_state('binary_sensor.volcano_hybrid_prv1_error','on') or is_state('binary_sensor.volcano_hybrid_prv2_error','on') %}
+              ## PRV error reported
+              Check the device.
+              {% elif not is_state('binary_sensor.volcano_hybrid_connected','on') %}
+              ## Not connected
+              The Volcano is not reachable over Bluetooth right now.
+              {% else %}
+              ## All good
+              Connected, no PRV errors reported.
+              {% endif %}
+          # --8<-- [start:demo-after-status-message]
+          - type: entities
+            title: Runtime
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.volcano_hybrid_connected
+              - entity: sensor.volcano_hybrid_current_on_time
+              - entity: sensor.volcano_hybrid_total_heat_time
+              - entity: sensor.volcano_hybrid_signal_strength
+
+      # ---------- Device settings (enable these entities first) ----------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Device settings
+            heading_style: subtitle
+            icon: mdi:cog
+          - type: markdown
+            content: >
+              These entities are disabled by default. Enable each one in
+              Settings > Devices & services > Volcano Hybrid > the entity >
+              gear icon > Enabled, then reload.
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: number.volcano_hybrid_shut_off_time
+              - entity: number.volcano_hybrid_led_brightness
+              - entity: switch.volcano_hybrid_vibration_enabled
+              - entity: switch.volcano_hybrid_showing_celsius
+              - entity: switch.volcano_hybrid_display_on_when_cooling
+              - entity: binary_sensor.volcano_hybrid_auto_shutdown_enabled
+              - entity: button.volcano_hybrid_re_connect
+# --8<-- [end:demo-after-status-message]

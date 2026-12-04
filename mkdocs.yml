@@ -56,9 +56,21 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.snippets:
+      # The dashboard configs and demo states live in examples/, so the YAML a
+      # reader copies and the YAML the live demo renders are the same file.
+      base_path: [examples]
+      check_paths: true
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
+
+# `mkdocs serve` rebuilds on changes here too (the snippets come from it).
+watch:
+  - examples
+
+extra_javascript:
+  - javascripts/ha-demo.js
 
 validation:
   omitted_files: warn
