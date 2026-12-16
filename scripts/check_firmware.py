@@ -10,6 +10,10 @@ published version printed: there is nothing to compare it against, and an
 issue kept open until someone owns the device would only be noise. Its endpoint
 is still checked, so a failure or shape change is reported.
 
+The Venty and Veazy endpoint answers per firmware signing key, so those
+families are asked once per key and the newest version any key is offered is
+taken as the published one (see SIGNED_FAMILIES).
+
 Run by `.github/workflows/firmware-check.yml`. Uses only the standard library
 so the workflow needs no dependency install. Exits non-zero when it has
 something to report, and writes `status`, `title` and `body` to $GITHUB_OUTPUT.
@@ -30,6 +34,13 @@ from typing import Any, Final
 # only for the current version numbers. ("version=false" on the Hybrid endpoint
 # would return the firmware binary, which this check has no business
 # downloading.) Keys are the DeviceFamily values used in `LATEST_KNOWN_FIRMWARE`.
+#
+# Since December 2026 the Venty/Veazy request also has to carry the device's
+# serial number and the ID of the key its firmware is signed with (see
+# `requestServerFirmwareVersion` in the web app's js/qvap.js); an empty serial
+# is answered with `valid: 0`. The server only checks that the serial is well
+# formed (VY/VZ and six digits), so an all-zero placeholder stands in for a
+# real device.
 ENDPOINTS: Final[dict[str, tuple[str, dict[str, str]]]] = {
     "volcano_hybrid": (
         "https://app.storz-bickel.com/firmwareHybrid",
@@ -37,13 +48,22 @@ ENDPOINTS: Final[dict[str, tuple[str, dict[str, str]]]] = {
     ),
     "venty": (
         "https://app.storz-bickel.com/firmware",
-        {"device": "Venty", "action": "version", "serial": ""},
+        {"device": "Venty", "action": "version", "serial": "VY000000"},
     ),
     "veazy": (
         "https://app.storz-bickel.com/firmware",
-        {"device": "Veazy", "action": "version", "serial": ""},
+        {"device": "Veazy", "action": "version", "serial": "VZ000000"},
     ),
 }
+# Families whose endpoint answers per signing key. Different hardware revisions
+# are signed with different keys and can be offered different firmware, so
+# every key in SIGN_KEY_IDS is asked and the newest version any key is offered
+# counts as the published one. A key the server has no firmware for answers
+# with -1 in every version field. In December 2026 the live keys were 1 and 2
+# for the Venty and 2 for the Veazy; the range leaves room for new ones.
+SIGNED_FAMILIES: Final = frozenset({"venty", "veazy"})
+SIGN_KEY_IDS: Final = range(16)
+NO_FIRMWARE: Final = -1
 FAMILY_LABELS: Final = {
     "volcano_hybrid": "Volcano Hybrid",
     "venty": "Venty",
@@ -130,7 +150,51 @@ def read_recorded_versions() -> dict[str, tuple[int, int] | None]:
 
 def fetch_published_version(family: str) -> tuple[int, int]:
     """Ask the vendor endpoint which firmware is current for a family."""
-    endpoint, request_body = ENDPOINTS[family]
+    if family not in SIGNED_FAMILIES:
+        version = _request_version(family, ENDPOINTS[family][1])
+        if version is None:
+            # Only the signed families have a "nothing for this key" answer.
+            no_version = json.dumps(
+                [{"majorApplication": NO_FIRMWARE, "minorApplication": NO_FIRMWARE}]
+            )
+            raise _schema_change(no_version, family)
+        return version
+
+    by_key = fetch_versions_by_key(family)
+    for key, version in by_key.items():
+        print(f"{family}: signing key {key} is offered {_format(version)}")
+    if not by_key:
+        label = FAMILY_LABELS[family]
+        endpoint = ENDPOINTS[family][0]
+        body = (
+            f"`POST {endpoint}` answered every signing key in "
+            f"{SIGN_KEY_IDS.start}-{SIGN_KEY_IDS.stop - 1} with "
+            f"`{NO_FIRMWARE}`, so it offers no firmware at all. The keys in use "
+            "have probably moved past that range, or the request format changed "
+            "again: compare `ENDPOINTS` with `requestServerFirmwareVersion` in "
+            "the web app's `js/qvap.js`."
+        )
+        title = f"{label} firmware endpoint offers no firmware for any signing key"
+        raise _endpoint_error(title, body)
+    return max(by_key.values())
+
+
+def fetch_versions_by_key(family: str) -> dict[int, tuple[int, int]]:
+    """Ask a signed family's endpoint for each key, keeping the keys it serves."""
+    request_body = ENDPOINTS[family][1]
+    versions: dict[int, tuple[int, int]] = {}
+    for key in SIGN_KEY_IDS:
+        version = _request_version(family, request_body | {"signKeyID": str(key)})
+        if version is not None:
+            versions[key] = version
+    return versions
+
+
+def _request_version(
+    family: str, request_body: dict[str, str]
+) -> tuple[int, int] | None:
+    """Post one version request and parse the answer."""
+    endpoint = ENDPOINTS[family][0]
     label = FAMILY_LABELS[family]
     data = urllib.parse.urlencode(request_body).encode()
     request = urllib.request.Request(endpoint, data=data, method="POST")  # noqa: S310
@@ -169,8 +233,13 @@ def _decode(raw: str, family: str) -> dict[str, Any]:
     return entry
 
 
-def _parse_response(raw: str, family: str = "volcano_hybrid") -> tuple[int, int]:
-    """Pull the version out of the endpoint's JSON, or report a shape change."""
+def _parse_response(raw: str, family: str = "volcano_hybrid") -> tuple[int, int] | None:
+    """
+    Pull the version out of the endpoint's JSON, or report a shape change.
+
+    None means the server has no firmware for what was asked (a signing key it
+    does not serve).
+    """
     entry = _decode(raw, family)
 
     try:
@@ -181,13 +250,23 @@ def _parse_response(raw: str, family: str = "volcano_hybrid") -> tuple[int, int]
         title = (
             f"{FAMILY_LABELS[family]} firmware endpoint reported an invalid response"
         )
-        body = f"The endpoint returned `valid != {VALID}`:\n\n{_excerpt(raw)}"
+        body = (
+            f"The endpoint returned `valid != {VALID}`:\n\n{_excerpt(raw)}\n\n"
+            "It answers this way when it rejects the request itself, which "
+            "usually means the vendor app changed what it sends: compare "
+            "`ENDPOINTS` in `scripts/check_firmware.py` with the request in the "
+            "web app (`requestServerFirmwareVersion` in `js/qvap.js` for the "
+            "Venty and Veazy)."
+        )
         raise _endpoint_error(title, body)
 
     try:
-        return (int(entry["majorApplication"]), int(entry["minorApplication"]))
+        version = (int(entry["majorApplication"]), int(entry["minorApplication"]))
     except (ValueError, TypeError, LookupError) as err:
         raise _schema_change(raw, family) from err
+    if version == (NO_FIRMWARE, NO_FIRMWARE):
+        return None
+    return version
 
 
 def build_outdated_report(

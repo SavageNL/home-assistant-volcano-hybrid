@@ -219,6 +219,103 @@ def test_main_reports_every_failing_family(
     assert entries[2]["body"] == "body"
 
 
+def test_no_firmware_for_a_key_is_not_a_version() -> None:
+    """The -1 a signed endpoint gives for a key it does not serve is None."""
+    raw = _response("venty", (-1, -1))
+    assert check_firmware._parse_response(raw, "venty") is None  # noqa: SLF001
+
+
+def _fake_post(
+    answers: Mapping[str, Mapping[int, tuple[int, int]]],
+    requests: list[dict[str, str]] | None = None,
+) -> Callable[..., MagicMock]:
+    """
+    Stand in for urlopen on the signed endpoint, answering per device and key.
+
+    Keys missing from `answers` get the server's "no firmware" reply.
+    """
+
+    def urlopen(request: Any, **_: Any) -> MagicMock:
+        form = dict(check_firmware.urllib.parse.parse_qsl(request.data.decode()))
+        if requests is not None:
+            requests.append(form)
+        family = form["device"].lower()
+        version = answers.get(family, {}).get(int(form["signKeyID"]), (-1, -1))
+        response = MagicMock()
+        response.status = 200
+        response.read.return_value = _response(family, version).encode()
+        response.__enter__.return_value = response
+        return response
+
+    return urlopen
+
+
+def test_signed_family_asks_every_key_with_a_serial() -> None:
+    """
+    The Venty/Veazy request carries a serial and each key in the range.
+
+    An empty serial or a missing signKeyID is what broke the check in December
+    2026: the server answered `valid: 0` to every request.
+    """
+    requests: list[dict[str, str]] = []
+    with patch.object(
+        check_firmware.urllib.request,
+        "urlopen",
+        _fake_post({"venty": {1: (1, 13)}}, requests),
+    ):
+        check_firmware.fetch_published_version("venty")
+
+    assert [int(form["signKeyID"]) for form in requests] == list(
+        check_firmware.SIGN_KEY_IDS
+    )
+    for form in requests:
+        assert form["action"] == "version"
+        assert form["device"] == "Venty"
+        assert form["serial"].startswith("VY")
+        assert len(form["serial"]) == len("VY000000")
+
+
+def test_signed_family_publishes_the_newest_version_of_any_key(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """One hardware revision getting newer firmware is enough to report it."""
+    with patch.object(
+        check_firmware.urllib.request,
+        "urlopen",
+        _fake_post({"venty": {1: (1, 13), 2: (1, 14)}}),
+    ):
+        assert check_firmware.fetch_published_version("venty") == (1, 14)
+
+    printed = capsys.readouterr().out
+    assert "venty: signing key 1 is offered V01.13" in printed
+    assert "venty: signing key 2 is offered V01.14" in printed
+
+
+def test_signed_family_with_no_key_served_is_an_endpoint_error() -> None:
+    """Every key answering -1 means the check is blind, not that all is well."""
+    with (
+        patch.object(check_firmware.urllib.request, "urlopen", _fake_post({})),
+        pytest.raises(check_firmware.CheckError) as err,
+    ):
+        check_firmware.fetch_published_version("veazy")
+    assert err.value.status == "endpoint-error"
+    assert "Veazy" in err.value.title
+
+
+def test_unsigned_family_without_a_version_is_a_schema_change() -> None:
+    """The Hybrid endpoint has no per-key answer; -1 there is unexpected."""
+    response = MagicMock()
+    response.status = 200
+    response.read.return_value = _response("volcano_hybrid", (-1, -1)).encode()
+    response.__enter__.return_value = response
+    with (
+        patch.object(check_firmware.urllib.request, "urlopen", return_value=response),
+        pytest.raises(check_firmware.CheckError) as err,
+    ):
+        check_firmware.fetch_published_version("volcano_hybrid")
+    assert err.value.status == "schema-change"
+
+
 def test_rejects_a_response_that_is_not_text() -> None:
     """Undecodable bytes are a reported schema change, not a crash."""
     response = MagicMock()
