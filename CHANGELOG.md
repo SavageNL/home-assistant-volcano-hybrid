@@ -15,6 +15,27 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
 
 ## [Unreleased]
 
+### Changed
+
+- On a Venty, **Permanent Bluetooth** is now a switch, as on the Crafty and
+  Veazy: Storz & Bickel's app lets you change it from Venty firmware V01.12.
+  The read-only *Permanent Bluetooth* binary sensor it replaces is removed;
+  point automations that used it at the switch instead. On older Venty
+  firmware the switch and the **Find device** button report that they need
+  V01.12, as the app does not offer either there.
+
+### Fixed
+
+- A heater, fan or target temperature command that failed (the device was out
+  of reach, or the connection dropped while sending) is no longer carried out
+  later. It used to be remembered and sent the next time the device was on, so
+  a "heater on" that had reported an error could switch the heater on hours
+  later, for example when someone only turned the fan on at the device. While
+  it was remembered, the climate card also showed the failed command as the
+  device's state.
+
+## [1.2.0] - 2026-11-22
+
 ### Added
 
 - A **Wait for temperature** action (`volcano_hybrid.wait_for_temperature`)
@@ -45,15 +66,6 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   the device offers, with what each supports (read, write, notify), for every
   device family. It shows what the integration could subscribe to instead of
   polling, and anything the protocol notes have not documented yet.
-
-### Changed
-
-- On a Venty, **Permanent Bluetooth** is now a switch, as on the Crafty and
-  Veazy: Storz & Bickel's app lets you change it from Venty firmware V01.12.
-  The read-only *Permanent Bluetooth* binary sensor it replaces is removed;
-  point automations that used it at the switch instead. On older Venty
-  firmware the switch and the **Find device** button report that they need
-  V01.12, as the app does not offer either there.
 
 ### Fixed
 
