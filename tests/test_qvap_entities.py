@@ -58,7 +58,7 @@ async def test_heater_mode_and_charging(
     assert _state(hass, "binary_sensor", "superboost_mode") == STATE_ON
     assert _state(hass, "binary_sensor", "charging") == STATE_ON
     assert _state(hass, "binary_sensor", "bootloader_mode") == STATE_OFF
-    assert _state(hass, "binary_sensor", "permanent_bluetooth_enabled") == STATE_ON
+    assert _state(hass, "switch", "permanent_bluetooth") == STATE_ON
 
 
 @pytest.mark.parametrize("device_family", [DeviceFamily.VEAZY], indirect=True, ids=str)

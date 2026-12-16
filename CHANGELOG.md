@@ -46,6 +46,15 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   device family. It shows what the integration could subscribe to instead of
   polling, and anything the protocol notes have not documented yet.
 
+### Changed
+
+- On a Venty, **Permanent Bluetooth** is now a switch, as on the Crafty and
+  Veazy: Storz & Bickel's app lets you change it from Venty firmware V01.12.
+  The read-only *Permanent Bluetooth* binary sensor it replaces is removed;
+  point automations that used it at the switch instead. On older Venty
+  firmware the switch and the **Find device** button report that they need
+  V01.12, as the app does not offer either there.
+
 ### Fixed
 
 - With Home Assistant set to °F, stepping the target temperature by one

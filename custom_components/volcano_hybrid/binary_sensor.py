@@ -129,12 +129,6 @@ SENSOR_DESCRIPTIONS: dict[str, BinarySensorEntityDescription] = {
         device_class=BinarySensorDeviceClass.PROBLEM,
         entity_registry_enabled_default=True,
     ),
-    VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED: BinarySensorEntityDescription(
-        key=VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED,
-        translation_key=VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-    ),
 }
 
 
@@ -157,7 +151,6 @@ BINARY_SENSOR_KEYS: tuple[tuple[VolcanoSensor, bool, bool | None], ...] = (
     (VolcanoSensor.CHARGING, False, None),
     (VolcanoSensor.TARGET_CHANGED_ON_DEVICE, False, None),
     (VolcanoSensor.BOOTLOADER_MODE, False, None),
-    (VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED, False, None),
     (VolcanoSensor.CONNECTED, True, False),
 )
 

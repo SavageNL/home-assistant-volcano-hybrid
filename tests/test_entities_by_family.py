@@ -101,6 +101,7 @@ GOLDEN_ENTITIES: dict[DeviceFamily, dict[str, set[str]]] = {
             "charge_limit",
             "boost_visualization",
             "boost_timeout_disabled",
+            "permanent_bluetooth",
             "auto_connect",
         },
         "sensor": {
@@ -120,7 +121,6 @@ GOLDEN_ENTITIES: dict[DeviceFamily, dict[str, set[str]]] = {
             "superboost_mode",
             "target_changed_on_device",
             "bootloader_mode",
-            "permanent_bluetooth_enabled",
             "connected",
         },
         "button": {"reconnect", "delayed_reconnect", "find_device"},

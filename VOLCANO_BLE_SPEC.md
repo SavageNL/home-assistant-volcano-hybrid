@@ -730,7 +730,7 @@ What is still undecoded, in the order it is worth attacking:
    words carry. That the module serves them is now settled (§9), so the *Status register 4/5*
    diagnostic sensors do report a value; watching them across a heat cycle is the next step.
 7. **What service `10130000` is.** Eleven read-only characteristics plus one read/write/notify
-   at `101300ff`, none of them decoded and none mentioned by the vendor app (§9). Two of them have
+   at `101300ff`, none of them decoded and none read by the vendor app (§9). Two of them have
    now been read across a state change and both moved (§9.6), so the values are live; nothing is
    attributed yet, because the block was cooling at the time.
 8. **The radio module's firmware**, which is now what stands between this document and two
@@ -875,8 +875,10 @@ service that drives the pump (§10.7).
 
 ### 9.3 Service `10130000` — undocumented
 
-Not mentioned anywhere in the vendor web app and not referenced by anything this document
-otherwise describes:
+The vendor web app only names the service: it is in the list of services `js/main.js` asks
+the browser for access to when it connects a Volcano (`serviceUuidVolcano5`, there since at
+least v3.4.1), but no characteristic of it is read or written anywhere in the app (v3.5.1).
+Nothing else this document describes refers to it:
 
 | Characteristic | Handles | Properties |
 |---|---:|---|

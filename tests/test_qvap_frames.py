@@ -163,6 +163,16 @@ def test_parse_identity() -> None:
     assert f.parse_identity(bytes(frame[:18])).color_index is None
 
 
+def test_parse_identity_in_special_mode_has_no_serial() -> None:
+    """Non-zero bytes 1-2 mean a bare serial and a chip UID (spec §3.3)."""
+    frame = bytearray(20)
+    frame[0] = 0x05
+    frame[1:7] = b"123456"
+    frame[7:19] = bytes(range(1, 13))
+    identity = f.parse_identity(bytes(frame))
+    assert identity.serial is None
+
+
 def test_parse_settings6() -> None:
     """Parse settings6."""
     settings = f.parse_settings6(bytes([0x06, 0, 7, 0, 0, 1, 0]))

@@ -313,12 +313,16 @@ class QvapDevice(StorzBickelDevice):
             f.BIT_BOOST_VISUALIZATION, on != self.data.INVERT_BOOST_VISUALIZATION
         )
 
-    async def async_set_permanent_bluetooth(self, on: bool) -> bool:
-        """Only the Veazy branch of the vendor app writes this (spec §2.3)."""
-        if self.family is not DeviceFamily.VEAZY:
-            msg = "permanent Bluetooth is only written on a Veazy"
+    def _require_bluetooth_features(self) -> None:
+        """Refuse what the vendor app only offers from Venty V01.12 (spec §5)."""
+        if self.data.has_bluetooth_features is not True:
+            msg = f"needs {self.family} firmware V01.12 or newer"
             raise UnsupportedCommandError(msg)
+
+    async def async_set_permanent_bluetooth(self, on: bool) -> bool:
+        """Keep Bluetooth on while the device sleeps (spec §2.3)."""
         self._require_application()
+        self._require_bluetooth_features()
         bit = f.BIT2_PERMANENT_BLUETOOTH
         return await self._async_write_frame(
             f.build_settings_write(0, 0, bit if on else 0, bit)
@@ -348,6 +352,7 @@ class QvapDevice(StorzBickelDevice):
     async def async_find_device(self) -> bool:
         """Make the device signal so it can be found."""
         self._require_application()
+        self._require_bluetooth_features()
         return await self._async_write_frame(f.build_find_device())
 
     # -- pending writes ----------------------------------------------------

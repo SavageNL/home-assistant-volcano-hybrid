@@ -279,6 +279,31 @@ async def test_renamed_key_keeps_its_entity(
     assert get_entity_id(hass, "switch", "permanent_bluetooth") == OLD_BT_ID
 
 
+@pytest.mark.parametrize("device_family", [DeviceFamily.VENTY], indirect=True, ids=str)
+async def test_retired_venty_binary_sensor_is_removed(
+    hass: HomeAssistant,
+    mock_volcano: FakeVolcanoBLE,
+    enable_bluetooth: None,
+    device_family: DeviceFamily,
+) -> None:
+    """The Venty's old read-only permanent-Bluetooth sensor leaves the registry."""
+    entry = make_config_entry(device_family)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "binary_sensor",
+        DOMAIN,
+        f"{VOLCANO_ADDRESS}-permanent_bluetooth_enabled",
+        config_entry=entry,
+        suggested_object_id="venty_permanent_bluetooth",
+    )
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert registry.async_get(old.entity_id) is None
+
+
 @CRAFTY
 async def test_renamed_key_does_not_overwrite_a_newer_entity(
     hass: HomeAssistant,

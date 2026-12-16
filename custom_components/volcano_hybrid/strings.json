@@ -98,9 +98,6 @@
       },
       "bootloader_mode": {
         "name": "Bootloader mode"
-      },
-      "permanent_bluetooth_enabled": {
-        "name": "Permanent Bluetooth"
       }
     },
     "button": {

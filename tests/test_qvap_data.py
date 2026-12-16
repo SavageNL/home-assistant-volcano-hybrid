@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from custom_components.volcano_hybrid.volcano_ble import qvap_frames as f
 from custom_components.volcano_hybrid.volcano_ble.const import (
     DeviceFamily,
@@ -57,7 +59,6 @@ def test_apply_status_on_a_venty() -> None:
     assert data.boost_visualization is False
     assert data.target_changed_on_device is False
     assert data.permanent_bluetooth is True
-    assert data.permanent_bluetooth_enabled is True
 
     data.apply_status(_status(heater_mode=0, settings=f.BIT_FAHRENHEIT, settings2=None))
     assert data.heater is False
@@ -120,16 +121,43 @@ def test_apply_usage_identity_and_settings6() -> None:
 
 
 def test_capabilities_differ_between_venty_and_veazy() -> None:
-    """Only the Veazy writes permanent Bluetooth and reports a colour."""
+    """Both have the permanent-Bluetooth switch; only the Veazy reports a colour."""
     venty = FakeDevice(DeviceFamily.VENTY).data
     veazy = FakeDevice(DeviceFamily.VEAZY).data
-    assert VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED in venty.capabilities
-    assert VolcanoSensor.PERMANENT_BLUETOOTH not in venty.capabilities
+    assert VolcanoSensor.PERMANENT_BLUETOOTH in venty.capabilities
     assert VolcanoSensor.PERMANENT_BLUETOOTH in veazy.capabilities
     assert VolcanoSensor.COLOR in veazy.capabilities
     assert VolcanoSensor.COLOR not in venty.capabilities
     assert venty.model_name == "Venty"
     assert veazy.model_name == "Veazy"
+
+
+@pytest.mark.parametrize(
+    ("family", "firmware", "expected"),
+    [
+        (DeviceFamily.VENTY, None, None),
+        (DeviceFamily.VENTY, "V01.11", False),
+        (DeviceFamily.VENTY, "V01.12", True),
+        (DeviceFamily.VENTY, "V02.00", True),
+        (DeviceFamily.VENTY, "garbage", None),
+        (DeviceFamily.VEAZY, None, True),
+    ],
+)
+def test_bluetooth_features_follow_the_firmware(
+    family: DeviceFamily, firmware: str | None, expected: bool | None
+) -> None:
+    """The Venty gets them from V01.12, the Veazy always (spec §5)."""
+    data = FakeDevice(family).data
+    data.firmware_version = firmware
+    assert data.has_bluetooth_features is expected
+
+
+def test_identity_without_a_serial_keeps_the_known_one() -> None:
+    """A special-mode 0x05 reply does not wipe the serial from the GAP name."""
+    data = FakeDevice(DeviceFamily.VENTY).data
+    data.serial_number = "VY123456"
+    data.apply_identity(f.QvapIdentity(serial=None, color_index=None))
+    assert data.serial_number == "VY123456"
 
 
 def test_current_temperature_above_the_target_range_is_kept() -> None:

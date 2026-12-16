@@ -10,7 +10,7 @@ either device; every claim carries a tag saying where it came from.
 
 | Tag | Meaning |
 |---|---|
-| **CONFIRMED** | Read from the vendor's own web app (`js/qvap.js` v3.4.1 from `app.storz-bickel.com`), the only client Storz & Bickel ship. |
+| **CONFIRMED** | Read from the vendor's own web app (`js/qvap.js` from `app.storz-bickel.com`, v3.4.1 and re-checked against v3.5.1), the only client Storz & Bickel ship. |
 | **STRONG** | Consistent across the vendor app and an independent implementation that has been run against a real Venty (storz-rs, §9), or inferred from how the app displays a value. |
 | **SPECULATIVE** | Plausible from naming or from a sibling device; must be confirmed on hardware before anything depends on it. |
 
@@ -118,7 +118,7 @@ A settings write is therefore a masked update: to enable *charge optimisation* t
 | 14 | 4 | `0x10` | **Target changed on the device** — the app only accepts a new target from the frame when this is set (or on first read), so it means the buttons moved the setpoint since the last write | STRONG |
 | 14 | 5 | `0x20` | Charge limit ("ecomode voltage": stops short of 100 %, longer battery life) | CONFIRMED |
 | 14 | 6 | `0x40` | Boost/superboost visualisation on the display. **Inverted on the Veazy**: `1` = off there | CONFIRMED |
-| 16 | 0 | `0x01` | Permanent Bluetooth (device keeps BT on while asleep). Only the Veazy branch of the app writes it; both read it | CONFIRMED |
+| 16 | 0 | `0x01` | Permanent Bluetooth (device keeps BT on while asleep). The app offers the switch on every Veazy and, since v3.5.1, on a Venty running firmware V01.12 or newer (§5); both read it | CONFIRMED |
 
 reactive-volcano-app and storz-rs treat bit 6 as also meaning *vibration*. The vendor app
 does not: vibration is a command `0x06` field (§5.1). Trust the vendor.
@@ -159,7 +159,11 @@ Reply length ≥ 20: bytes 1–3 = **heater runtime in minutes** (uint24 LE), by
 ### 3.3 `0x05` — serial and colour
 
 Reply length > 17: bytes 15–16 = two-character prefix (`VY` / `VZ`), bytes 9–14 = six
-characters; the app concatenates them as the serial (CONFIRMED). Byte 18 (when present) =
+characters; the app concatenates them as the serial (CONFIRMED). That layout holds when bytes
+1 and 2 are both `0`. Otherwise the app (v3.5.1) treats the device as being in a *special
+bootloader mode*: the serial is `VY`/`VZ` plus bytes 1–6, bytes 7–18 are a 12-byte chip UID
+it reports to the vendor's server, and the colour byte is not meaningful (CONFIRMED). A client
+that only wants the serial can keep the one from the GAP name in that case. Byte 18 (when present) =
 **colour index**, decoded by the app only for the Veazy: `2` blue, `3` pink, `4` orange,
 anything else black (CONFIRMED).
 
@@ -181,7 +185,9 @@ Reading all three: send `[0x06, 0, 0, 0, 0, 0, 0]`.
 ### 3.5 `0x0D` — find my device
 
 `[0x0D, 0x01, …]` makes the device signal so it can be found (CONFIRMED). The reply has
-the same id. Whether it is in find-mode is reported through `0x1D`.
+the same id. Whether it is in find-mode is reported through `0x1D`. The app offers it
+("Locate Device") on every Veazy and, since v3.5.1, on a Venty running firmware V01.12 or
+newer (CONFIRMED); what older Venty firmware does with the frame is unknown.
 
 ### 3.6 `0x1D` — advertising info
 
@@ -191,7 +197,11 @@ Reply byte 1 bit 4 (`0x10`) = find-my-device mode active (CONFIRMED). Sent once 
 
 `0x03` runs the device's self-analysis; reply bytes 1 = error code, 2 = error category
 (`4` = a fault was found and the app suggests an RMA) (CONFIRMED). `0x23` fetches a signing
-key id used to upload the analysis dump; `0x00` with byte 1 = `3` / `8` streams 16 × 16-byte
+key id used to upload the analysis dump. Since v3.5.1 the app also reads the ID of the key the
+firmware is **signed** with from byte 2 of these replies (of a reply shorter than 19 bytes, or
+of a longer one whose bytes 9–12 read `RELE` or `DEBG`), and sends it with the serial when it
+asks the vendor's server which firmware is current (`POST /firmware`,
+`device=…&action=version&serial=…&signKeyID=…`); the server answers per key (CONFIRMED). `0x00` with byte 1 = `3` / `8` streams 16 × 16-byte
 pages of that dump. All of this exists to send data to Storz & Bickel's server and is of no
 use to an offline client; documented so nobody mistakes the frames for something else.
 
@@ -216,19 +226,23 @@ values this document does not list.
 
 ## 4. Connect sequence
 
-What the vendor app does after `startNotifications()` on the control characteristic
-(CONFIRMED, in order):
+What the vendor app (v3.5.1) does after `startNotifications()` on the control
+characteristic (CONFIRMED, in order):
 
 1. read GAP device name → serial (optional)
 2. `0x02` firmware info (with response)
 3. `0x1D` advertising info
 4. `0x01` status
 5. `0x04` usage counters
-6. `0x23` key id (only if the application is running; `0x03` in the bootloader)
-7. `0x05` serial and colour
+6. `0x03` analysis, then `0x23` key id — both always, in application and bootloader alike
+7. `0x05` serial and colour; the app waits up to a second for the signing key id (§3.7) and
+   the serial, then asks the vendor's server for the current firmware
 8. `0x06` brightness / vibration / boost timeout (7 bytes)
 9. `[0x01, 0x06]` connection interval (`0x30` prefix in the bootloader)
 10. every 500 ms: `0x01`; every 31st tick `0x04` instead
+
+Up to v3.4.1 step 6 was `0x23` alone (`0x03` in the bootloader), sent after the server
+request rather than before it.
 
 storz-rs, verified on a real Venty, gets away with just steps 2, 3, 4, 5 — so the minimum a
 client needs is `0x02, 0x1D, 0x01, 0x04` (STRONG). Whether `0x1D` is required at all is
@@ -242,7 +256,8 @@ SPECULATIVE. A client should skip 6 and 9.
 |---|---|---|
 | Name prefix | `S&B VY` | `S&B VZ` |
 | Boost visualisation bit | direct | **inverted** |
-| Permanent Bluetooth | read | read + write |
+| Permanent Bluetooth | read; write from firmware V01.12 | read + write |
+| Find device (`0x0D`) | firmware V01.12 and newer | always |
 | Boost timeout toggle | firmware minor ≥ 8 | always |
 | Colour index (`0x05` byte 18) | ignored | decoded |
 
@@ -285,7 +300,7 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 ## 8. Sources
 
 - **Vendor web app** — `js/qvap.js` and `js/main.js` from `https://app.storz-bickel.com/`,
-  version 3.4.1 (fetched 2026-08-28). Ground truth for every CONFIRMED row; the bit names
+  version 3.4.1 (fetched 2026-08-28), re-checked against version 3.5.1 (fetched 2026-12-16). Ground truth for every CONFIRMED row; the bit names
   (`BIT_SETTINGS_*`, `maskSetTemperatureWrite`, …) are the app's own.
 - **[storz-rs](https://github.com/flakesonnix/storz-rs)** (`src/protocol/venty.rs`) — Rust
   library, **verified on a real Venty** by its author; source of the STRONG rows about the

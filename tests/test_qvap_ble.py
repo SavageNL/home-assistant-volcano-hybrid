@@ -33,10 +33,13 @@ def _client(name: bytes = b"S&B VY123456") -> FakeBleakClient:
     return FakeBleakClient({CHAR_GAP_NAME: name})
 
 
-async def connect(*, veazy: bool = False) -> tuple[QvapDevice, SimulatedQvap]:
+async def connect(
+    *, veazy: bool = False, firmware: bytes = b"V01.09"
+) -> tuple[QvapDevice, SimulatedQvap]:
     """Connect a device to a simulated one, without the background poll."""
     client = _client()
     simulated = SimulatedQvap(client, veazy=veazy)
+    simulated.firmware = firmware
     device = (VeazyDevice if veazy else VentyDevice)(lambda: None, lambda: None)
     with (
         patch(ESTABLISH, AsyncMock(return_value=client)),
@@ -116,8 +119,6 @@ async def test_settings_writes() -> None:
     assert device.data.vibration is False
     assert await device.async_set_boost_timeout_disabled(True)
     assert device.data.boost_timeout_disabled is True
-    assert await device.async_find_device()
-    assert simulated.sent[-1] == f.build_find_device()
 
 
 async def test_settings_writes_never_touch_the_factory_reset_bit() -> None:
@@ -162,12 +163,40 @@ async def test_venty_writes_visualization_as_is() -> None:
     assert device.data.boost_visualization is True
 
 
-async def test_venty_refuses_to_write_permanent_bluetooth() -> None:
-    """Only the Veazy branch of the vendor app writes permanent Bluetooth."""
-    device, simulated = await connect()
+@pytest.mark.parametrize(
+    ("veazy", "firmware"),
+    [(False, b"V01.12"), (False, b"V01.13"), (True, b"V01.03")],
+    ids=["venty-1.12", "venty-1.13", "veazy"],
+)
+async def test_bluetooth_features_are_written(veazy: bool, firmware: bytes) -> None:
+    """Permanent Bluetooth and find-device: from Venty V01.12, always on a Veazy."""
+    device, simulated = await connect(veazy=veazy, firmware=firmware)
     simulated.sent.clear()
-    with pytest.raises(UnsupportedCommandError):
-        await device.async_set_permanent_bluetooth(True)
+    assert await device.async_set_permanent_bluetooth(True)
+    assert simulated.sent[-1] == f.build_settings_write(
+        0, 0, f.BIT2_PERMANENT_BLUETOOTH, f.BIT2_PERMANENT_BLUETOOTH
+    )
+    assert device.data.permanent_bluetooth is True
+    assert await device.async_find_device()
+    assert simulated.sent[-1] == f.build_find_device()
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        lambda device: device.async_set_permanent_bluetooth(True),
+        lambda device: device.async_find_device(),
+    ],
+    ids=["permanent_bluetooth", "find_device"],
+)
+async def test_older_venty_refuses_bluetooth_features(
+    command: Callable[[QvapDevice], Awaitable[bool]],
+) -> None:
+    """The vendor app only offers both from Venty V01.12; nothing is sent before."""
+    device, simulated = await connect(firmware=b"V01.11")
+    simulated.sent.clear()
+    with pytest.raises(UnsupportedCommandError, match=r"V01\.12"):
+        await command(device)
     assert simulated.sent == []
 
 
@@ -290,7 +319,8 @@ async def test_no_control_frame_reaches_a_reconnected_bootloader(
     command: Callable[[QvapDevice], Awaitable[bool]],
 ) -> None:
     """Whatever the command, only 0x02 reaches a device found in its bootloader."""
-    device, simulated = await connect()
+    # V01.12, so find-device is not refused for the firmware before it reconnects.
+    device, simulated = await connect(firmware=b"V01.12")
     await device.async_disconnect()
     simulated.firmware_flags = 0x00
     simulated.sent.clear()

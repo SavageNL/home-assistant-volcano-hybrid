@@ -105,7 +105,8 @@ class QvapUsage:
 class QvapIdentity:
     """One command-0x05 reply (spec §3.3)."""
 
-    serial: str
+    # None when the frame carries no serial in the usual place (spec §3.3).
+    serial: str | None
     color_index: int | None
 
 
@@ -249,7 +250,11 @@ def parse_usage(frame: bytes) -> QvapUsage:
 def parse_identity(frame: bytes) -> QvapIdentity:
     """Decode a command-0x05 reply: prefix + serial, optional colour."""
     _check(frame, CMD_IDENTITY, _IDENTITY_MIN)
-    serial = (frame[15:17] + frame[9:15]).decode("utf-8", "replace").strip("\x00 ")
+    serial: str | None = None
+    # Bytes 1 and 2 are zero in the usual layout; otherwise the device is in
+    # its "special" mode and the frame holds a bare serial and a chip UID.
+    if frame[1] == 0 and frame[2] == 0:
+        serial = (frame[15:17] + frame[9:15]).decode("utf-8", "replace").strip("\x00 ")
     color = frame[18] if len(frame) >= _IDENTITY_WITH_COLOR else None
     return QvapIdentity(serial=serial, color_index=color)
 

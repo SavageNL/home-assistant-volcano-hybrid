@@ -70,9 +70,6 @@
             "needs_factory_reset": {
                 "name": "Needs factory reset"
             },
-            "permanent_bluetooth_enabled": {
-                "name": "Permanent Bluetooth"
-            },
             "prv1_error": {
                 "name": "Prv1 error"
             },

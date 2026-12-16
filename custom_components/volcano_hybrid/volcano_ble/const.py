@@ -114,7 +114,6 @@ class VolcanoSensor(StrEnum):
     BOOST_VISUALIZATION = "boost_visualization"
     BOOST_TIMEOUT_DISABLED = "boost_timeout_disabled"
     PERMANENT_BLUETOOTH = "permanent_bluetooth"
-    PERMANENT_BLUETOOTH_ENABLED = "permanent_bluetooth_enabled"
     BRIGHTNESS = "brightness"
     CHARGING_TIME = "charging_time"
     COLOR = "color"

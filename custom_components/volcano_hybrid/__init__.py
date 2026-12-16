@@ -75,11 +75,16 @@ async def async_setup_entry(
 # set bit keeps Bluetooth on (#108).
 RENAMED_KEYS: dict[str, str] = {"auto_ble_shutdown": "permanent_bluetooth"}
 
+# Entities that were dropped, key -> platform. Up to 1.2.x the Venty showed
+# permanent Bluetooth as a read-only binary sensor; it is a switch now, like on
+# the Crafty and Veazy, and the platform cannot be changed in place.
+RETIRED_KEYS: dict[str, str] = {"permanent_bluetooth_enabled": "binary_sensor"}
+
 
 @callback
 def _async_migrate_unique_ids(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """
-    Move entities of renamed keys to their new unique ID.
+    Move entities of renamed keys to their new unique ID; drop retired ones.
 
     The entity ID, name overrides and history stay with the registry entry, so
     automations keep working. An entry is left alone if the new unique ID is
@@ -88,6 +93,9 @@ def _async_migrate_unique_ids(hass: HomeAssistant, entry: ConfigEntry) -> None:
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         address, _, key = entity.unique_id.rpartition("-")
+        if RETIRED_KEYS.get(key) == entity.domain:
+            registry.async_remove(entity.entity_id)
+            continue
         if (new_key := RENAMED_KEYS.get(key)) is None:
             continue
         new_unique_id = f"{address}-{new_key}"

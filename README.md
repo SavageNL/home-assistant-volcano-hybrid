@@ -125,7 +125,7 @@ Experimental, untested on hardware. The `climate` entity sets the target tempera
 - Boost and Superboost (binary sensors)
 - Target changed on device (binary sensor)
 - Bootloader mode (binary sensor; while the device is in its bootloader it is reported but never controlled)
-- Permanent Bluetooth (Venty: binary sensor; Veazy: switch, see [Sleeping devices](#sleeping-devices))
+- Permanent Bluetooth (configurable; on the Venty from firmware V01.12, see [Sleeping devices](#sleeping-devices))
 - Boost temperature and Superboost temperature (configurable)
 - Display brightness (configurable)
 - Showing celsius (configurable)
@@ -133,7 +133,7 @@ Experimental, untested on hardware. The `climate` entity sets the target tempera
 - Charge optimization and Charge limit (configurable)
 - Boost visualization (configurable)
 - Boost timeout disabled (configurable)
-- Find device (button)
+- Find device (button; on the Venty from firmware V01.12)
 - Firmware (update entity; it reports the installed version, no newer version is known yet)
 - The device connected state, signal strength and connected address, the reconnect buttons and the auto-connect switch, as on the Volcano
 
@@ -168,7 +168,7 @@ You can control this behavior:
 
 ### Sleeping devices
 
-The portable devices (Crafty, Venty, Veazy) switch Bluetooth off when idle to save battery. Their entities show *unavailable* until the device wakes and advertises again, at which point the integration connects as usual. Turning on *Permanent Bluetooth* (Crafty, Veazy) keeps them reachable, at the cost of battery life.
+The portable devices (Crafty, Venty, Veazy) switch Bluetooth off when idle to save battery. Their entities show *unavailable* until the device wakes and advertises again, at which point the integration connects as usual. Turning on *Permanent Bluetooth* (Crafty, Veazy, Venty from firmware V01.12) keeps them reachable, at the cost of battery life.
 
 ### Configuration
 

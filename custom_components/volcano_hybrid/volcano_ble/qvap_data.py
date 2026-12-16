@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import ClassVar
 
 from .const import (
@@ -35,6 +36,8 @@ HEATER_MODE_OPTIONS = ["off", "heating", "boost", "superboost"]
 # Spec §3.3: 2 blue, 3 pink, 4 orange, anything else black.
 COLOR_OPTIONS = ["black", "blue", "pink", "orange"]
 _COLOR_BY_INDEX = {2: "blue", 3: "pink", 4: "orange"}
+# The vendor app reads major/minor out of `V01.13` with `(\d+)\.?(\d+)$`.
+_FIRMWARE = re.compile(r"(\d+)\.?(\d+)$")
 
 _SHARED_CAPABILITIES = frozenset(
     {
@@ -68,8 +71,16 @@ _SHARED_CAPABILITIES = frozenset(
         VolcanoSensor.RECONNECT,
         VolcanoSensor.DELAYED_RECONNECT,
         VolcanoSensor.FIND_DEVICE,
+        VolcanoSensor.PERMANENT_BLUETOOTH,
     }
 )
+
+
+def parse_qvap_firmware(version: str | None) -> tuple[int, int] | None:
+    """Major/minor out of the `V01.13`-style string of a command-0x02 reply."""
+    if version is None or (match := _FIRMWARE.search(version)) is None:
+        return None
+    return (int(match.group(1)), int(match.group(2)))
 
 
 class QvapData(DeviceData):
@@ -81,6 +92,9 @@ class QvapData(DeviceData):
     MIN_DISPLAY_TEMP = PORTABLE_MIN_DISPLAY_TEMP
     # The Veazy reports the visualisation bit inverted (spec §2.3).
     INVERT_BOOST_VISUALIZATION: ClassVar[bool] = False
+    # The first firmware the vendor app offers permanent Bluetooth and "Locate
+    # device" on (spec §5); None when every firmware has them.
+    BLUETOOTH_FEATURES_FIRMWARE: ClassVar[tuple[int, int] | None] = None
 
     def __init__(self, device: VolcanoHybridDataStatusProvider) -> None:
         """Initialize the Qvap fields."""
@@ -131,9 +145,21 @@ class QvapData(DeviceData):
         return HEATER_MODE_OPTIONS[self.heater_mode]
 
     @property
-    def permanent_bluetooth_enabled(self) -> bool | None:
-        """The same setting under the read-only key the Venty exposes it as."""
-        return self.permanent_bluetooth
+    def firmware_generation(self) -> tuple[int, int] | None:
+        """(major, minor) of the application firmware, None until known."""
+        return parse_qvap_firmware(self.firmware_version)
+
+    @property
+    def has_bluetooth_features(self) -> bool | None:
+        """Whether permanent Bluetooth and find-device can be used; None if unknown."""
+        if self.BLUETOOTH_FEATURES_FIRMWARE is None:
+            return True
+        generation = self.firmware_generation
+        return (
+            None
+            if generation is None
+            else generation >= self.BLUETOOTH_FEATURES_FIRMWARE
+        )
 
     def apply_status(self, status: QvapStatus) -> None:
         """Take over a command-0x01 reply (spec §2.1, §2.3)."""
@@ -178,7 +204,8 @@ class QvapData(DeviceData):
 
     def apply_identity(self, identity: QvapIdentity) -> None:
         """Take over a command-0x05 reply (spec §3.3)."""
-        self.serial_number = identity.serial
+        if identity.serial is not None:
+            self.serial_number = identity.serial
         if identity.color_index is not None:
             self.color = _COLOR_BY_INDEX.get(identity.color_index, "black")
 
@@ -190,18 +217,16 @@ class QvapData(DeviceData):
 
 
 class VentyData(QvapData):
-    """A Venty: permanent Bluetooth is read-only, no colour."""
+    """A Venty: no colour; permanent Bluetooth and find-device need V01.12."""
 
     family = DeviceFamily.VENTY
-    capabilities = _SHARED_CAPABILITIES | {VolcanoSensor.PERMANENT_BLUETOOTH_ENABLED}
+    BLUETOOTH_FEATURES_FIRMWARE = (1, 12)
+    capabilities = _SHARED_CAPABILITIES
 
 
 class VeazyData(QvapData):
-    """A Veazy: writable permanent Bluetooth, inverted visualisation bit, colour."""
+    """A Veazy: inverted visualisation bit, colour."""
 
     family = DeviceFamily.VEAZY
     INVERT_BOOST_VISUALIZATION = True
-    capabilities = _SHARED_CAPABILITIES | {
-        VolcanoSensor.PERMANENT_BLUETOOTH,
-        VolcanoSensor.COLOR,
-    }
+    capabilities = _SHARED_CAPABILITIES | {VolcanoSensor.COLOR}

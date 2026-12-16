@@ -21,9 +21,6 @@
       },
       "bootloader_mode": {
         "default": "mdi:alert-decagram"
-      },
-      "permanent_bluetooth_enabled": {
-        "default": "mdi:bluetooth"
       }
     },
     "button": {

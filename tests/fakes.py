@@ -108,6 +108,7 @@ class SimulatedQvap:
             [0x01, 0, 0x2E, 0x07, 0x44, 0x07, 10, 20, 85, 0x78, 0, 1, 0, 1, 0x02, 0]
         ) + bytearray(4)
         self.firmware_flags = 0x01
+        self.firmware = b"V01.09"
         self.settings6 = bytearray([0x06, 0, 7, 0, 0, 1, 0])
         self.sent: list[bytes] = []
         self.mute: set[int] = set()
@@ -160,7 +161,7 @@ class SimulatedQvap:
 
     def _firmware_reply(self, _: bytes) -> bytes:
         flags = bytes([0x02, self.firmware_flags])
-        return flags + b"V01.09" + bytes(3) + b"V00.05" + bytes(3)
+        return flags + self.firmware + bytes(3) + b"V00.05" + bytes(3)
 
     def _usage_reply(self, _: bytes) -> bytes:
         heater = (150).to_bytes(3, "little")
