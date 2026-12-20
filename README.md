@@ -7,7 +7,7 @@
 ![gh_release_date_badge]
 [![gh_issues_badge]][gh_issues_url]
 
-**Website: [savagenl.github.io/home-assistant-volcano-hybrid](https://savagenl.github.io/home-assistant-volcano-hybrid/)**, with a live demo, ready-made dashboards, scripts and automations.
+**[See the website](https://savagenl.github.io/home-assistant-volcano-hybrid/)** for a live demo, ready-made dashboards, scripts and automations.
 <!-- ha-marketplace:exclude-end -->
 
 A Storz & Bickel integration for Home Assistant using Bluetooth: Volcano Hybrid, Crafty / Crafty+, Venty and Veazy. Allows controlling core features via a single climate entity.
