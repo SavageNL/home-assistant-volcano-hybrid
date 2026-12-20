@@ -1,5 +1,5 @@
-site_name: Volcano Hybrid examples
-site_description: Dashboards, scripts and automations for the Storz & Bickel Home Assistant integration
+site_name: Volcano Hybrid for Home Assistant
+site_description: Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth, with live dashboards and session blueprints
 site_url: https://savagenl.github.io/home-assistant-volcano-hybrid/
 repo_url: https://github.com/SavageNL/home-assistant-volcano-hybrid
 repo_name: SavageNL/home-assistant-volcano-hybrid
@@ -7,6 +7,7 @@ edit_uri: edit/main/docs/
 
 nav:
   - Home: index.md
+  - Examples: examples.md
   - Dashboards: dashboards.md
   - Scripts:
       - scripts/fill-a-bag.md
@@ -21,21 +22,26 @@ nav:
 
 theme:
   name: material
+  # The landing page (home.html) is a template of its own; see docs/index.md.
+  custom_dir: overrides
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   icon:
     logo: material/volcano-outline
     repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: deep orange
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: deep orange
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -68,6 +74,9 @@ markdown_extensions:
 # `mkdocs serve` rebuilds on changes here too (the snippets come from it).
 watch:
   - examples
+
+extra_css:
+  - assets/site.css
 
 extra_javascript:
   - javascripts/ha-demo.js

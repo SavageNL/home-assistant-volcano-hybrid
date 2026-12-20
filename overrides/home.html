@@ -1,0 +1,502 @@
+{#-
+  The landing page. docs/index.md selects it with `template: home.html`; its
+  Markdown holds only the live demo (it needs pymdownx.snippets to pull in the
+  dashboard YAML) and is rendered where {{ page.content }} sits below. All the
+  other copy lives here so the icons can be inlined from Material's set.
+
+  The page skips Material's header, navigation and footer for its own, and
+  everything it draws sits under a `.vl` element so docs/assets/landing.css
+  cannot leak into the other pages.
+-#}
+{% extends "main.html" %}
+
+{% macro icon(name) -%}
+  {% include ".icons/" ~ name ~ ".svg" %}
+{%- endmacro %}
+
+{% set repo = "https://github.com/SavageNL/home-assistant-volcano-hybrid" %}
+{% set hacs = "https://my.home-assistant.io/redirect/hacs_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration" %}
+
+{% block htmltitle %}
+  <title>Volcano Hybrid for Home Assistant — your vaporizer on your dashboard</title>
+{% endblock %}
+
+{% block extrahead %}
+  <meta property="og:title" content="Volcano Hybrid for Home Assistant">
+  <meta property="og:description" content="Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth. Live dashboards, one-click session blueprints, no cloud.">
+  <meta name="theme-color" content="#0B0A09">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ 'assets/landing.css' | url }}">
+  <style>
+    /* Only on this page: Material's own main column is replaced by the hero
+       block below, which runs the full width of the window. */
+    html, body, .md-container { background: #0b0a09; }
+    .md-main { display: none; }
+  </style>
+{% endblock %}
+
+{% block header %}
+<header class="vl vl-top" data-md-component="header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="brand-mark">{{ icon("material/volcano-outline") }}</span>
+      Volcano Hybrid <small>for Home Assistant</small>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#demo">Live demo</a>
+      <a href="#features">Features</a>
+      <a href="#sessions">Sessions</a>
+      <a href="#devices">Devices</a>
+      <a href="#faq">FAQ</a>
+      <a href="{{ 'dashboards/' | url }}">Examples</a>
+    </nav>
+    <a class="gh-link" href="{{ repo }}" aria-label="The integration on GitHub" title="GitHub">{{ icon("fontawesome/brands/github") }}</a>
+    <a class="btn btn-primary btn-sm" href="#install">Install</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+{% block site_nav %}{% endblock %}
+{% block container %}{% endblock %}
+
+{% block hero %}
+<div class="vl" id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Free &amp; open source · HACS · Local Bluetooth</span>
+        <h1>Your Volcano, <em>on your dashboard.</em></h1>
+        <p class="lead">Set the temperature from your phone, fill a bag on a schedule and get a ping the moment it is ready. A Home Assistant integration for the Storz &amp; Bickel Volcano Hybrid, with the Crafty, Venty and Veazy along for the ride.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#demo">{{ icon("material/gesture-tap") }} Try the live dashboard</a>
+          <a class="btn btn-ghost" href="#install">{{ icon("material/download") }} Install with HACS</a>
+        </div>
+        <div class="ver-line" id="vl-version"></div>
+      </div>
+
+      <div class="device" aria-hidden="true">
+        <svg viewBox="0 0 400 480">
+          <defs>
+            <linearGradient id="vl-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3430"/><stop offset=".45" stop-color="#211d1a"/><stop offset="1" stop-color="#141210"/>
+            </linearGradient>
+            <linearGradient id="vl-sheen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="vl-metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#5a524b"/><stop offset=".4" stop-color="#b9b0a6"/><stop offset=".6" stop-color="#8a8178"/><stop offset="1" stop-color="#3d3732"/>
+            </linearGradient>
+            <radialGradient id="vl-heat" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff8a1f" stop-opacity=".75"/><stop offset=".5" stop-color="#e8540e" stop-opacity=".25"/><stop offset="1" stop-color="#e8540e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="vl-bagfill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#ffb347" stop-opacity=".1"/>
+            </linearGradient>
+            <clipPath id="vl-bagclip">
+              <path d="M200,252 C146,246 114,198 114,138 C114,70 156,26 200,26 C244,26 286,70 286,138 C286,198 254,246 200,252 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Heat glow behind the filling chamber -->
+          <ellipse class="heat-glow" cx="200" cy="282" rx="150" ry="70" fill="url(#vl-heat)"/>
+
+          <!-- The bag, filling while the pump runs -->
+          <g class="bag">
+            <path d="M200,252 C146,246 114,198 114,138 C114,70 156,26 200,26 C244,26 286,70 286,138 C286,198 254,246 200,252 Z" fill="url(#vl-bagfill)" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>
+            <path d="M150,96 C158,70 176,54 196,48" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g clip-path="url(#vl-bagclip)">
+            <g class="vapour" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round">
+              <path d="M184,240 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
+              <path d="M202,244 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
+              <path d="M220,240 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
+            </g>
+          </g>
+
+          <!-- Filling chamber and valve -->
+          <rect x="190" y="244" width="20" height="16" rx="3" fill="url(#vl-metal)"/>
+          <rect x="168" y="258" width="64" height="30" rx="7" fill="url(#vl-metal)" stroke="#0b0a09" stroke-width="1.5"/>
+          <rect x="168" y="270" width="64" height="4" fill="#0b0a09" opacity=".35"/>
+
+          <!-- Body -->
+          <ellipse cx="200" cy="292" rx="86" ry="12" fill="#2e2925" stroke="#463f39"/>
+          <path d="M114,292 C110,330 82,384 54,430 L346,430 C318,384 290,330 286,292 C268,302 132,302 114,292 Z" fill="url(#vl-body)" stroke="#3a3430"/>
+          <path d="M114,292 C110,330 82,384 54,430 L346,430 C318,384 290,330 286,292 C268,302 132,302 114,292 Z" fill="url(#vl-sheen)"/>
+          <rect x="40" y="428" width="320" height="22" rx="10" fill="#141210" stroke="#2e2925"/>
+          <rect x="70" y="448" width="260" height="6" rx="3" fill="#000" opacity=".5"/>
+
+          <!-- Display -->
+          <rect x="140" y="344" width="120" height="58" rx="10" fill="#070605" stroke="#3a3430"/>
+          <circle class="led-heat" cx="158" cy="373" r="5" fill="#ff8a1f" style="filter:drop-shadow(0 0 5px #ff8a1f)"/>
+          <circle class="led-air" cx="242" cy="373" r="5" fill="#8fd0ff" style="filter:drop-shadow(0 0 5px #8fd0ff)"/>
+          <text id="vl-display" x="200" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="26" font-weight="500" fill="#ffb347" style="filter:drop-shadow(0 0 6px rgba(255,138,31,.6))">185°</text>
+          <text x="200" y="396" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="2" fill="#6b645d">SET 185</text>
+        </svg>
+
+        <div class="float-tile tile-climate">
+          <span class="ic">{{ icon("material/thermometer") }}</span>
+          <div><b>Volcano Hybrid</b><span id="vl-tile-state">Heating · 182 °C</span></div>
+        </div>
+        <div class="float-tile tile-ready">
+          <span class="ic">{{ icon("material/check-circle-outline") }}</span>
+          <div><b>Ready</b><span>Your Volcano hit 185 °C</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live demo: the dashboards are what this site is for -->
+  <section class="demo-section" id="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Live demo</span>
+        <h2>Go on, <em>turn the dial.</em></h2>
+        <p>This is not a screenshot. It is Home Assistant's own frontend, running in your browser against a made-up Volcano Hybrid. Paste the same YAML into your Home Assistant and it drives the real thing.</p>
+      </div>
+      <div class="demo-hints">
+        <span class="hint"><b>Drag</b> the ring to set the target</span>
+        <span class="hint"><b>Tap</b> the flame or fan to switch heat and pump</span>
+        <span class="hint"><b>Press</b> a preset to jump straight to it</span>
+      </div>
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">homeassistant.local:8123/volcano</span>
+          <span class="live-pill">Live</span>
+        </div>
+        {{ page.content }}
+      </div>
+      <div class="demo-foot">
+        <p>Built only from stock cards: no extra frontend downloads. It reflows to one column on a phone. Nothing here talks to a real device.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="{{ 'dashboards/' | url }}">{{ icon("material/view-dashboard-outline") }} Copy this dashboard</a>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <a class="dash-card" href="{{ 'dashboards/#complete-dashboard-using-only-stock-cards' | url }}">
+          <span class="tag ok">Live</span>
+          <h3>The complete dashboard</h3>
+          <p>Control, presets, status and every setting on one Sections view. The one above.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+        <a class="dash-card" href="{{ 'dashboards/#grid-with-shut-off-timer-and-current-states' | url }}">
+          <span class="tag ok">Live</span>
+          <h3>Compact thermostat</h3>
+          <p>A heading with the shut-off timer and a single thermostat card. Fits any existing dashboard.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+        <a class="dash-card" href="{{ 'dashboards/#button-cards-for-preset-temperatures' | url }}">
+          <span class="tag muted">Button Card</span>
+          <h3>Preset buttons</h3>
+          <p>Big tap targets for the temperatures you actually use, built with the custom Button Card.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What you get</span>
+        <h2>Everything the Volcano knows, as entities.</h2>
+        <p>The integration speaks the device's own Bluetooth protocol, so what the front panel shows, Home Assistant shows. And what you can press, an automation can press.</p>
+      </div>
+
+      <div class="feature-hero">
+        <div>
+          <span class="tag">climate.volcano_hybrid</span>
+          <h3>One climate entity for the whole device.</h3>
+          <p>The heater, the pump and the target temperature behave like any thermostat in Home Assistant, so every card, voice assistant and automation already knows how to use it.</p>
+          <ul class="checks">
+            <li>Set the target to the degree, from 40 to 230 °C</li>
+            <li>Heater and pump as the climate's mode and fan</li>
+            <li>Shows <em>Heating</em> while it works and <em>Heat</em> once it holds</li>
+            <li>Updates instantly: the device pushes, nothing polls</li>
+          </ul>
+        </div>
+        <ul class="entity-list" aria-label="Example entities">
+          <li><span><span class="dom">climate.</span>volcano_hybrid</span><span class="val hot">Heating · 182 → 185 °C</span></li>
+          <li><span><span class="dom">binary_sensor.</span>volcano_hybrid_ready</span><span class="val ok">On</span></li>
+          <li><span><span class="dom">sensor.</span>volcano_hybrid_auto_off_time</span><span class="val">27 min</span></li>
+          <li><span><span class="dom">number.</span>volcano_hybrid_led_brightness</span><span class="val">70 %</span></li>
+          <li><span><span class="dom">switch.</span>volcano_hybrid_vibration_enabled</span><span class="val">On</span></li>
+          <li><span><span class="dom">sensor.</span>volcano_hybrid_last_fault</span><span class="val">None</span></li>
+        </ul>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <span class="ic">{{ icon("material/bell-ring-outline") }}</span>
+          <h3>A Ready you can trust</h3>
+          <p>The same signal that makes the Volcano vibrate. Wait on it in a script, or send it to your phone.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/tune-variant") }}</span>
+          <h3>Every setting</h3>
+          <p>Auto-off time, LED brightness, vibration, °C or °F, display when cooling. No app needed.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/alert-circle-outline") }}</span>
+          <h3>Faults, decoded</h3>
+          <p>The error history in plain words, plus the raw status registers when you want to dig in.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/bluetooth-connect") }}</span>
+          <h3>Plays nice with proxies</h3>
+          <p>Works with any adapter or ESPHome Bluetooth proxy, and can hand over to the best one in range.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/lan-disconnect") }}</span>
+          <h3>Let go when you want</h3>
+          <p>Switch auto-connect off and the official app can connect again. Commands still reconnect on demand.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/update") }}</span>
+          <h3>Firmware watch</h3>
+          <p>An update entity tells you when Storz &amp; Bickel ships firmware this integration was tested with.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scripts and automations -->
+  <section id="sessions">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Sessions</span>
+        <h2>Ready-made sessions. <em>One click</em> to import.</h2>
+        <p>Scripts and automations ship as blueprints: press the import button, pick your Volcano, fill in the temperatures. Prefer YAML? Every one comes as plain YAML too.</p>
+      </div>
+      <div class="split">
+        <ul class="recipe-list">
+          <li><a href="{{ 'scripts/fill-a-bag/' | url }}">
+            <span class="ic">{{ icon("material/balloon") }}</span>
+            <span><b>Fill a bag</b><span class="desc">Heat up, wait for Ready, run the pump, done.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/bag-session/' | url }}">
+            <span class="ic">{{ icon("material/stairs-up") }}</span>
+            <span><b>Hands-free bag session</b><span class="desc">A bag at every step of a temperature ladder.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/whip-session/' | url }}">
+            <span class="ic">{{ icon("material/weather-windy") }}</span>
+            <span><b>Whip session</b><span class="desc">Step through temperatures, pump in short bursts.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/party-rounds/' | url }}">
+            <span class="ic">{{ icon("material/party-popper") }}</span>
+            <span><b>Party rounds</b><span class="desc">A bag per guest, a notch hotter each round.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'automations/temperature-progression/' | url }}">
+            <span class="ic">{{ icon("material/timer-outline") }}</span>
+            <span><b>Temperature progression</b><span class="desc">Climb a ladder over time while the heater is on.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'automations/temperature-steps/' | url }}">
+            <span class="ic">{{ icon("material/swap-vertical") }}</span>
+            <span><b>Temperature steps</b><span class="desc">Step up and down with any button or switch.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+        </ul>
+        <div class="code-card">
+          <div class="head"><span>automations.yaml</span><span class="tag muted">Roll your own</span></div>
+<pre><span class="c"># Tell me when it is ready</span>
+<span class="k">triggers</span>:
+  - <span class="k">trigger</span>: state
+    <span class="k">entity_id</span>: binary_sensor.volcano_hybrid_ready
+    <span class="k">to</span>: <span class="s">"on"</span>
+<span class="k">actions</span>:
+  - <span class="k">action</span>: notify.mobile_app_phone
+    <span class="k">data</span>:
+      <span class="k">message</span>: <span class="s">"Volcano is at temperature"</span>
+
+<span class="c"># Warm it up when I get home</span>
+<span class="k">triggers</span>:
+  - <span class="k">trigger</span>: zone
+    <span class="k">entity_id</span>: person.me
+    <span class="k">zone</span>: zone.home
+    <span class="k">event</span>: enter
+<span class="k">actions</span>:
+  - <span class="k">action</span>: climate.set_temperature
+    <span class="k">target</span>:
+      <span class="k">entity_id</span>: climate.volcano_hybrid
+    <span class="k">data</span>:
+      <span class="k">hvac_mode</span>: heat
+      <span class="k">temperature</span>: 185</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Devices -->
+  <section id="devices">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Devices</span>
+        <h2>Built for the Volcano. Ready for the rest.</h2>
+        <p>The Volcano Hybrid is where this started and what it is tested on every day. The portables share most of the code and are decoded from the vendor's own app.</p>
+      </div>
+      <div class="device-grid">
+        <div class="dev main">
+          <div class="top"><h3>Volcano Hybrid</h3><span class="tag ok">Tested</span></div>
+          <p>Heater, pump, target, every setting and the full fault history. Connected all the time, so it is always ready to go.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Crafty+</h3><span class="tag ok">Tested by a user</span></div>
+          <p>Temperature, heater, boost, battery and charging, all confirmed on a real device.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Crafty</h3><span class="tag muted">Untested</span></div>
+          <p>Same protocol as the Crafty+. Monitor-only below firmware V02.51.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Venty</h3><span class="tag muted">Untested</span></div>
+          <p>Temperature, boost and superboost, battery, charge limits and find device.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Veazy</h3><span class="tag muted">Untested</span></div>
+          <p>Speaks the same protocol as the Venty, colour included.</p>
+        </div>
+        <div class="dev ask">
+          <div class="top"><h3>Own one?</h3><span class="tag">Help out</span></div>
+          <p>Send the diagnostics download from Home Assistant in an <a href="{{ repo }}/issues">issue</a>. That is how a device becomes tested.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Install</span>
+        <h2>Up and heating in three steps.</h2>
+        <p>You need Home Assistant with a Bluetooth adapter or an ESPHome Bluetooth proxy within reach of the device.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Add it with HACS</h3>
+          <p>One click opens the repository in your HACS. Download it and restart Home Assistant.</p>
+          <a class="btn btn-primary btn-sm" href="{{ hacs }}">{{ icon("material/home-assistant") }} Open in HACS</a>
+        </div>
+        <div class="step">
+          <h3>Switch the device on</h3>
+          <p>It shows up under discovered devices on its own. Add it, and <code>climate.volcano_hybrid</code> is yours.</p>
+          <a class="btn btn-ghost btn-sm" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=volcano_hybrid">{{ icon("material/link-variant") }} Add integration</a>
+        </div>
+        <div class="step">
+          <h3>Pick a dashboard</h3>
+          <p>Paste one of the dashboards and import a session blueprint or two. That is it.</p>
+          <a class="btn btn-ghost btn-sm" href="{{ 'dashboards/' | url }}">{{ icon("material/view-dashboard-outline") }} Dashboards</a>
+        </div>
+      </div>
+      <p class="install-note">No HACS? Download <code>volcano_hybrid.zip</code> from the <a href="{{ repo }}/releases/latest">latest release</a> and unpack it into <code>config/custom_components/volcano_hybrid</code>.</p>
+
+      <div class="callout">
+        {{ icon("material/alert-outline") }}
+        <div>
+          <b>Don't leave it unattended.</b>
+          <p>Bluetooth can drop. Temperature and off commands are retried until the device confirms them, on commands never are, and nothing switches the heater on by surprise. Still: stay with your Volcano while it heats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open by design -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Open by design</span>
+        <h2>Your device. Your network.</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="ic">{{ icon("material/cloud-off-outline") }}</span>
+          <h3>Local only</h3>
+          <p>Straight over Bluetooth, no account and no cloud. It does not even ask Storz &amp; Bickel's server about firmware.</p>
+        </div>
+        <div class="pillar">
+          <span class="ic">{{ icon("material/file-document-outline") }}</span>
+          <h3>The protocol, written down</h3>
+          <p>Every characteristic, bit and confidence level is documented in the repository, for anyone building on it.</p>
+        </div>
+        <div class="pillar">
+          <span class="ic">{{ icon("material/shield-lock-outline") }}</span>
+          <h3>Held to platinum rules</h3>
+          <p>Strict typing, full test coverage of setup and translated errors: built to Home Assistant's highest quality-scale rules.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Good to know.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is this made by Storz &amp; Bickel?</summary>
+          <p>No. It is a community project, free and open source, and not affiliated with or endorsed by Storz &amp; Bickel.</p>
+        </details>
+        <details>
+          <summary>Can I still use the official app?</summary>
+          <p>Yes, just not at the same moment: a Volcano accepts one Bluetooth connection. Turn the <em>Auto connect</em> switch off and Home Assistant lets go; commands you send from Home Assistant still connect on demand.</p>
+        </details>
+        <details>
+          <summary>Why does my Crafty or Venty show as unavailable?</summary>
+          <p>The portables switch Bluetooth off when they are idle to save battery. Wake the device and it connects again. <em>Permanent Bluetooth</em> keeps it reachable, at the cost of some battery.</p>
+        </details>
+        <details>
+          <summary>Does it update the firmware?</summary>
+          <p>No, on purpose. An interrupted flash over a Bluetooth proxy is the worst thing this integration could do, so use the official web app for updates. The firmware entity tells you when there is a tested version to go to.</p>
+        </details>
+        <details>
+          <summary>My Home Assistant uses °F. Does that work?</summary>
+          <p>Yes. The entities follow your unit system, and the session scripts convert their temperatures. The dashboard presets are in °C, so change those numbers to taste.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="wrap">
+      <span class="eyebrow">Open source</span>
+      <h2>Something broken, or an idea?</h2>
+      <p>Open an issue, send a pull request, or tell us about the dashboard you built. The examples on this site live in the repository too.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="{{ repo }}">{{ icon("fontawesome/brands/github") }} View on GitHub</a>
+        <a class="btn btn-ghost" href="{{ repo }}/issues/new/choose">Report a bug</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="vl vl-foot">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="{{ 'dashboards/' | url }}">Dashboards</a>
+      <a href="{{ 'examples/' | url }}">Scripts &amp; automations</a>
+      <a href="{{ repo }}">GitHub</a>
+      <a href="{{ repo }}/releases">Releases</a>
+      <a href="{{ repo }}/issues">Issues</a>
+      <a href="{{ repo }}/blob/main/LICENSE">MIT licence</a>
+    </nav>
+    <p>A community integration, not affiliated with Storz &amp; Bickel. Volcano, Crafty, Venty and Veazy are trademarks of their owners.</p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/landing.js' | url }}"></script>
+{% endblock %}
