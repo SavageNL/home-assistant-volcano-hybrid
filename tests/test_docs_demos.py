@@ -26,6 +26,7 @@ DEMO_STATES = ROOT / "examples" / "demo" / "volcano_hybrid.yaml"
 LIVE_DASHBOARDS = [
     ROOT / "examples" / "dashboards" / "complete.yaml",
     ROOT / "examples" / "dashboards" / "grid.yaml",
+    ROOT / "examples" / "dashboards" / "presets.yaml",
 ]
 # Every page and example a user copies entity ids from.
 SOURCES = sorted([*(ROOT / "examples").rglob("*.yaml"), *(ROOT / "docs").rglob("*.md")])
