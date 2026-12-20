@@ -17,12 +17,17 @@ from pathlib import Path
 from typing import Any
 
 PRESETS = Path(__file__).parent.parent / "examples" / "presets"
-MARKER = re.compile(r"^(?P<indent>[ \t]*)<!-- preset-picker: (?P<kind>[a-z-]+) -->$", re.MULTILINE)
+MARKER = re.compile(
+    r"^(?P<indent>[ \t]*)<!-- preset-picker: (?P<kind>[a-z-]+) -->$", re.MULTILINE
+)
 
 
 def _rows(kind: str) -> list[list[str]]:
     lines = (PRESETS / f"{kind}.md").read_text("utf-8").strip().splitlines()
-    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines[2:]]
+    return [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in lines[2:]
+    ]
 
 
 def _picker(kind: str) -> str:
@@ -35,16 +40,16 @@ def _picker(kind: str) -> str:
             hold = cells[2]
             data["hold_minutes"] = hold.split()[0]
             label = f"{name} · {hold}"
-        options.append(
-            f'<option value="{html.escape(json.dumps(data))}">{html.escape(label)}</option>'
-        )
+        value = html.escape(json.dumps(data))
+        options.append(f'<option value="{value}">{html.escape(label)}</option>')
     return (
         f'<div class="preset-picker" data-kind="{kind}">'
-        f'<label>Preset <select>{"".join(options)}</select></label> '
+        f"<label>Preset <select>{''.join(options)}</select></label> "
         f'<a href="../../presets/#{kind}">About the presets</a>'
         "</div>"
     )
 
 
 def on_page_markdown(markdown: str, **_: Any) -> str:
+    """Replace every preset-picker marker in a page with its drop-down."""
     return MARKER.sub(lambda m: m["indent"] + _picker(m["kind"]), markdown)

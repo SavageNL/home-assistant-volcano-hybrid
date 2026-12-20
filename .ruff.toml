@@ -33,6 +33,9 @@ ignore = [
     "INP001", # Standalone CI programs, deliberately not an importable package
     "T201", # They report to the workflow log on stdout
 ]
+"docs_hooks/**" = [
+    "INP001", # MkDocs loads hooks by file path, not as an importable package
+]
 "tests/**" = [
     "S101", # Tests assert via assert statements
     "PLR2004", # Tests compare against literal expected values
