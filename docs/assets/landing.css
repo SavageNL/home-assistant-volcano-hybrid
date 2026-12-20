@@ -912,10 +912,6 @@
   background: var(--panel);
   border: 1px solid var(--line);
 }
-.vl .dev.main {
-  border-color: var(--accent-border);
-  background: radial-gradient(120% 120% at 0% 0%, rgba(255, 138, 31, 0.12), transparent 60%), var(--panel);
-}
 .vl .dev .top {
   display: flex;
   justify-content: space-between;
