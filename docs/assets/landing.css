@@ -326,6 +326,43 @@
   border: 1px solid rgba(67, 192, 138, 0.3);
   color: var(--ok-text);
 }
+/* A tooltip that shows at once, on hover and on keyboard focus or tap. */
+.vl .chip[data-tip] {
+  position: relative;
+  cursor: help;
+}
+.vl a.chip[data-tip] {
+  cursor: pointer;
+}
+.vl .chip[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #24201c;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: var(--text-1);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s, transform 0.12s;
+  z-index: 5;
+}
+.vl .chip[data-tip]:hover::after,
+.vl .chip[data-tip]:focus-visible::after,
+.vl .chip[data-tip]:focus::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 .vl a.chip:hover {
   border-color: var(--accent-border);
   color: var(--text-1);
