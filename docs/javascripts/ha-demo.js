@@ -61,30 +61,57 @@
         if (heating && current < target && next >= target) {
           notify(provider, "Automation", `${attrs.friendly_name} reached ${target} °C`);
         }
-        pumpTimer(provider, id, entity);
       }
     }
   };
   setInterval(tick, 1000);
 
   // Nobody runs the pump for long: like the Fill a bag script, the demo
-  // switches it off again after a few seconds.
+  // switches it off again after a few seconds. While it runs, a notification
+  // counts down; it goes away at once when the pump is switched off sooner.
   const PUMP_SECONDS = 5;
-  const pumpSince = new Map();
-  const pumpTimer = (provider, id, entity) => {
-    const key = `${provider.id}/${id}`;
-    if (entity.attributes.fan_mode !== "on") {
-      pumpSince.delete(key);
-      return;
-    }
-    const since = pumpSince.get(key) ?? Date.now();
-    pumpSince.set(key, since);
-    if (Date.now() - since >= PUMP_SECONDS * 1000) {
-      pumpSince.delete(key);
-      entity.update({ attributes: { fan_mode: "off" } });
-      notify(provider, "Script", `Pump off after ${PUMP_SECONDS} seconds`);
+  const pumps = new Map();
+  const watchPumps = () => {
+    for (const provider of providers) {
+      const entities = provider.hass?.mockEntities ?? {};
+      for (const [id, entity] of Object.entries(entities)) {
+        if (!id.startsWith("climate.")) {
+          continue;
+        }
+        const key = `${provider.id}/${id}`;
+        const pump = pumps.get(key);
+        if (entity.attributes.fan_mode !== "on") {
+          if (pump) {
+            pumps.delete(key);
+            pump.toast?.close();
+          }
+          continue;
+        }
+        if (!pump) {
+          pumps.set(key, {
+            since: Date.now(),
+            left: PUMP_SECONDS,
+            toast: notify(provider, "Script", `Pump off in ${PUMP_SECONDS} s`, { sticky: true }),
+          });
+          continue;
+        }
+        const left = Math.max(0, PUMP_SECONDS - Math.floor((Date.now() - pump.since) / 1000));
+        if (left === pump.left) {
+          continue;
+        }
+        pump.left = left;
+        if (left > 0) {
+          pump.toast?.setText(`Pump off in ${left} s`);
+        } else {
+          pumps.delete(key);
+          entity.update({ attributes: { fan_mode: "off" } });
+          pump.toast?.setText("Pump off");
+          pump.toast?.close(1500);
+        }
+      }
     }
   };
+  setInterval(watchPumps, 100);
 
   // A notification like Home Assistant's own, shown at the bottom of the demo
   // that is on screen (it stays in view while the demo scrolls past) and only
@@ -104,12 +131,14 @@
       observer.observe(frame);
     }
   }
-  const notify = (provider, source, text) => {
+  // Returns a handle to change its text and to close it, or null when no
+  // demo of the provider is on screen. Unless sticky, it closes by itself.
+  const notify = (provider, source, text, { sticky = false } = {}) => {
     const frame = [...frames.keys()].find(
       (f) => frames.get(f) && f.querySelector(`[provider="${provider.id}"]`)
     );
     if (!frame) {
-      return;
+      return null;
     }
     let stack = frame.querySelector(":scope > .ha-demo-toasts");
     if (!stack) {
@@ -123,13 +152,31 @@
     const label = document.createElement("span");
     label.className = "ha-demo-toast-source";
     label.textContent = source;
-    toast.append(label, text);
+    const message = document.createElement("span");
+    message.textContent = text;
+    toast.append(label, message);
     stack.append(toast);
     requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add("shown")));
-    setTimeout(() => {
-      toast.classList.remove("shown");
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+    let closing = false;
+    const handle = {
+      setText: (value) => {
+        message.textContent = value;
+      },
+      close: (after = 0) => {
+        if (closing) {
+          return;
+        }
+        closing = true;
+        setTimeout(() => {
+          toast.classList.remove("shown");
+          setTimeout(() => toast.remove(), 300);
+        }, after);
+      },
+    };
+    if (!sticky) {
+      handle.close(4000);
+    }
+    return handle;
   };
 
   // A dashboard gets a fixed height before it renders; once it has, grow it

@@ -242,6 +242,7 @@
   color: #fff;
   font: 500 14px/1.4 Roboto, "IBM Plex Sans", system-ui, sans-serif;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.25s, transform 0.25s;
