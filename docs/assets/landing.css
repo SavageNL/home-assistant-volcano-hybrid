@@ -1169,3 +1169,7 @@
     padding: 9px 8px;
   }
 }
+.vl a.chip.ok:hover {
+  border-color: rgba(67, 192, 138, 0.6);
+  color: var(--ok-text);
+}
