@@ -88,8 +88,37 @@
 .vl-docs-top .vl nav.links a.active::after {
   bottom: -8px;
 }
+.vl-docs-top .vl-docs-gh {
+  gap: 18px;
+  margin-left: 8px;
+}
 .vl-docs-top .vl-docs-gh .gh-link {
-  margin-right: 0;
+  margin-right: -6px;
+}
+.vl-docs-top .vl-docs-gh .btn {
+  color: #1a0d04;
+}
+/* Search is an icon like the palette toggle, as on the landing page's bar;
+   on wide screens it opens as a field over the right end of the bar. */
+@media screen and (min-width: 60em) {
+  .vl-docs-top label.md-header__button[for="__search"] {
+    display: inline-block;
+  }
+  .vl-docs-top .md-search {
+    display: none;
+  }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search {
+    display: block;
+    position: absolute;
+    top: 8px;
+    right: 24px;
+    z-index: 2;
+  }
+}
+@media screen and (max-width: 640px) {
+  .vl-docs-top .vl-docs-gh .btn {
+    display: none;
+  }
 }
 @media screen and (min-width: 76.25em) {
   .md-sidebar {
