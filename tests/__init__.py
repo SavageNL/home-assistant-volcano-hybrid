@@ -10,13 +10,14 @@ from bleak.backends.scanner import AdvertisementData
 from habluetooth.models import BluetoothServiceInfoBleak
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.volcano_hybrid.const import CONF_MODEL, DOMAIN
 from custom_components.volcano_hybrid.volcano_ble import DATA_CLASSES, DeviceFamily
 from custom_components.volcano_hybrid.volcano_ble.volcano_hybrid_data import (
     VolcanoHybridDataStatusProvider,
 )
+
+from .ha_common import MockConfigEntry
 
 if TYPE_CHECKING:
     from collections.abc import Callable

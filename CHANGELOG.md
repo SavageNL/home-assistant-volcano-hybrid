@@ -33,6 +33,13 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   later, for example when someone only turned the fan on at the device. While
   it was remembered, the climate card also showed the failed command as the
   device's state.
+- On Home Assistant 2026.12, the **Wait for temperature** action failed with
+  an error every time: it used a unit conversion that Home Assistant removed in
+  that release.
+- Home Assistant 2026.12 no longer logs deprecation warnings for this
+  integration (the climate temperatures and unit, and how it updates its device
+  entry). Left alone, these would have stopped working in Home Assistant
+  2027.8 to 2027.12. Older Home Assistant releases keep working as before.
 
 ## [1.2.0] - 2026-11-22
 

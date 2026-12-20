@@ -18,7 +18,8 @@ from homeassistant.util.yaml import load_yaml
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 ROOT = Path(__file__).parent.parent
 DEMO_STATES = ROOT / "examples" / "demo" / "volcano_hybrid.yaml"

@@ -19,7 +19,8 @@ from . import FakeVolcanoBLE, get_entity_id
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 
 @pytest.mark.parametrize(

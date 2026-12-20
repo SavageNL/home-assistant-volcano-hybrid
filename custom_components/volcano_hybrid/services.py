@@ -12,7 +12,10 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, cal
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
-from homeassistant.util.unit_conversion import TemperatureConverter
+from homeassistant.util.unit_conversion import (
+    TemperatureConverter,
+    TemperatureDeltaConverter,
+)
 
 from .const import DOMAIN
 from .coordinator import TemperatureWaitError
@@ -69,7 +72,7 @@ async def _async_wait_for_temperature(
     """
     climate = cast("VolcanoHybridClimate", entity)
     unit = call.hass.config.units.temperature_unit
-    tolerance = TemperatureConverter.convert_interval(
+    tolerance = TemperatureDeltaConverter.convert(
         call.data[ATTR_TOLERANCE], unit, UnitOfTemperature.CELSIUS
     )
     timeout: timedelta = call.data[ATTR_TIMEOUT]

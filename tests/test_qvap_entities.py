@@ -27,7 +27,8 @@ from . import FakeDevice, get_entity_id
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 
 def _state(hass: HomeAssistant, platform: str, key: str) -> str:

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Run the tests against the newest Home Assistant release (or the version given
+# with --ha <version>), in a separate virtual environment, .venv-latest-ha.
+# Any other arguments go to pytest.
+#
+# The regular environment (requirements.txt) is pinned to an older release, so
+# it cannot see what a new release deprecated or removed. The tests fail on any
+# deprecation Home Assistant reports about this integration, so this catches
+# those before a user's log does.
+
+set -e
+
+cd "$(dirname "$0")/.."
+
+ha_version=""
+if [ "$1" = "--ha" ]; then
+    ha_version="$2"
+    shift 2
+fi
+
+# Home Assistant needs the newest Python; use it when it is not the default.
+python=python3
+if command -v python3.14 >/dev/null; then
+    python=python3.14
+fi
+
+venv=.venv-latest-ha
+if [ ! -x "$venv/bin/python" ]; then
+    "$python" -m venv "$venv"
+fi
+
+if [ -n "$ha_version" ]; then
+    "$venv/bin/python" -m pip install -q --upgrade \
+        "pytest-homeassistant[bluetooth]==$ha_version" pytest-cov
+else
+    "$venv/bin/python" -m pip install -q --upgrade -r requirements-latest.txt
+fi
+
+echo "Testing against Home Assistant $("$venv/bin/python" -c \
+    'from homeassistant.const import __version__; print(__version__)')"
+"$venv/bin/python" -m pytest "$@"
