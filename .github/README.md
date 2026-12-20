@@ -7,12 +7,7 @@
 
 A Home Assistant integration for the Storz & Bickel Volcano Hybrid, Crafty / Crafty+, Venty and Veazy, over Bluetooth. Each device becomes a climate entity, with sensors for readiness, battery and faults.
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../resources/demo-dark-narrow.webp 2x">
-  <source media="(max-width: 600px)" srcset="../resources/demo-light-narrow.webp 2x">
-  <source media="(prefers-color-scheme: dark)" srcset="../resources/demo-dark.webp">
-  <img alt="A dashboard heating the Volcano Hybrid to 185 °C, switching to the 199 °C preset, and the pump switching itself off after a countdown" src="../resources/demo-light.webp">
-</picture>
+[![The Volcano Hybrid as a climate entity](../resources/climate_entity.png)](https://savagenl.github.io/home-assistant-volcano-hybrid/dashboards/)
 
 **[See the website](https://savagenl.github.io/home-assistant-volcano-hybrid/)** for a live demo, ready-made dashboards, scripts and automations. The **[user guide](../README.md)** lists every entity and covers connecting and troubleshooting; it is also what the Home Assistant Marketplace shows.
 
