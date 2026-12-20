@@ -539,7 +539,7 @@
   border-radius: var(--r-xl);
   border: 1px solid var(--raised-line);
   background: var(--panel);
-  overflow: hidden;
+  overflow: clip; /* not hidden: that would stop the notifications sticking */
   box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 138, 31, 0.04);
 }
 .vl .browser-bar {

@@ -86,30 +86,37 @@
     }
   };
 
-  // A notification like Home Assistant's own, at the bottom of the window,
-  // shown only while that provider's dashboard is on screen. The label says
-  // what sends it in a real setup, as the dashboard YAML does not include it.
-  const visible = new Set();
+  // A notification like Home Assistant's own, shown at the bottom of the demo
+  // that is on screen (it stays in view while the demo scrolls past) and only
+  // while one is. The label says what sends it in a real setup, as the
+  // dashboard YAML does not include it.
+  const frames = new Map();
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      const provider = entry.target.getAttribute("provider");
-      if (entry.isIntersecting) {
-        visible.add(provider);
-      } else {
-        visible.delete(provider);
-      }
+      frames.set(entry.target, entry.isIntersecting);
     }
   });
-  for (const dashboard of document.querySelectorAll("ha-embed-dashboard, ha-embed-section, ha-embed-card")) {
-    observer.observe(dashboard);
+  const frameOf = (el) => el.closest(".browser") ?? el.closest(".ha-demo") ?? el.parentElement;
+  for (const el of document.querySelectorAll("ha-embed-dashboard, ha-embed-section, ha-embed-card")) {
+    const frame = frameOf(el);
+    if (!frames.has(frame)) {
+      frames.set(frame, false);
+      observer.observe(frame);
+    }
   }
-  const stack = document.createElement("div");
-  stack.className = "ha-demo-toasts";
-  stack.setAttribute("role", "status");
-  document.body.append(stack);
   const notify = (provider, source, text) => {
-    if (!visible.has(provider.id)) {
+    const frame = [...frames.keys()].find(
+      (f) => frames.get(f) && f.querySelector(`[provider="${provider.id}"]`)
+    );
+    if (!frame) {
       return;
+    }
+    let stack = frame.querySelector(":scope > .ha-demo-toasts");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.className = "ha-demo-toasts";
+      stack.setAttribute("role", "status");
+      frame.append(stack);
     }
     const toast = document.createElement("div");
     toast.className = "ha-demo-toast";
@@ -118,7 +125,7 @@
     label.textContent = source;
     toast.append(label, text);
     stack.append(toast);
-    requestAnimationFrame(() => toast.classList.add("shown"));
+    requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add("shown")));
     setTimeout(() => {
       toast.classList.remove("shown");
       setTimeout(() => toast.remove(), 300);

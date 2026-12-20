@@ -212,14 +212,22 @@
 }
 
 /* Notifications of the live demos, styled like Home Assistant's own toast */
+.ha-demo {
+  position: relative;
+}
+/* Sticks to the bottom of the window while its demo is in view, and never
+   leaves the demo: it sits at the demo's own bottom edge otherwise */
 .ha-demo-toasts {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
+  position: sticky;
+  bottom: 16px;
+  height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  margin-top: -16px;
+  transform: translateY(-16px);
   z-index: 10;
   pointer-events: none;
 }
