@@ -1,6 +1,7 @@
 # artifacts
 __pycache__
 .venv
+.venv-latest-ha
 venv
 .pytest*
 *.egg-info

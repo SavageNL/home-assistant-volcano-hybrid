@@ -13,7 +13,8 @@ from . import VOLCANO_ADDRESS
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 # Platform -> keys. A key here is `{address}-{key}`'s key part. Extend the
 # family's block when a task adds an entity; a leak from another family fails.

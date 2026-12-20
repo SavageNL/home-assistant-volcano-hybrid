@@ -17,7 +17,8 @@ from . import FakeVolcanoBLE, get_entity_id
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 _RECORDED = LATEST_KNOWN_FIRMWARE["volcano_hybrid"]
 assert _RECORDED is not None

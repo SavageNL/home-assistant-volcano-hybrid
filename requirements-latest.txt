@@ -1,0 +1,10 @@
+# Test against the newest Home Assistant release: scripts/test_latest_ha and the
+# "Pytest (newest Home Assistant)" CI job install this. Deliberately unpinned.
+# Home Assistant's own test package pins the matching homeassistant and, with the
+# bluetooth extra, the bluetooth libraries it ships, so this always resolves to
+# the latest release and what that release runs with.
+# The floor matters: releases before 2026.11.0 (0.1.x) are an unrelated old
+# project under the same name, which pip falls back to on a Python too old for
+# the current ones.
+pytest-homeassistant[bluetooth]>=2026.11.0
+pytest-cov

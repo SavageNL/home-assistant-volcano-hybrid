@@ -11,7 +11,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.volcano_hybrid import (
     async_migrate_entry,
@@ -29,6 +28,7 @@ from . import (
     make_config_entry,
     make_service_info,
 )
+from .ha_common import MockConfigEntry
 
 if TYPE_CHECKING:
     from bleak.backends.device import BLEDevice
@@ -40,6 +40,27 @@ OTHER_ADDRESS = "11:22:33:44:55:66"
 
 _DEVICE_PATCH = "homeassistant.components.bluetooth.async_ble_device_from_address"
 _INFO_PATCH = "homeassistant.components.bluetooth.async_last_service_info"
+
+
+def _volcano_device(
+    device_registry: dr.DeviceRegistry, entry: MockConfigEntry
+) -> dr.DeviceEntry | None:
+    """
+    Find the Volcano's device entry.
+
+    Not with async_get_device: Home Assistant 2026.12 deprecates it, and its
+    replacements do not exist in the older releases the tests also run on.
+    """
+    return next(
+        (
+            device
+            for device in dr.async_entries_for_config_entry(
+                device_registry, entry.entry_id
+            )
+            if (DOMAIN, VOLCANO_ADDRESS) in device.identifiers
+        ),
+        None,
+    )
 
 
 async def test_setup_does_not_block_on_initial_connect(
@@ -105,7 +126,7 @@ async def test_device_registry_info(
 ) -> None:
     """The device registry is updated with data read from the device."""
     device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    device = _volcano_device(device_registry, init_integration)
     assert device is not None
     assert device.manufacturer == "Storz & Bickel"
     assert device.model == "Volcano Hybrid"
@@ -118,7 +139,7 @@ async def test_device_registry_info(
     mock_volcano.device_updated()
     await hass.async_block_till_done()
 
-    device = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    device = _volcano_device(device_registry, init_integration)
     assert device is not None
     assert device.serial_number == "VH123456"
     # The device reports the bare class; it is shown as the product name.
@@ -140,7 +161,7 @@ async def test_device_registry_model_fallback(
     await hass.async_block_till_done()
 
     device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    device = _volcano_device(device_registry, init_integration)
     assert device is not None
     assert device.model == "Volcano Hybrid"
 
@@ -157,7 +178,7 @@ async def test_device_registry_model_rendering(
     mock_volcano.device_updated()
     await hass.async_block_till_done()
 
-    device = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    device = _volcano_device(device_registry, init_integration)
     assert device is not None
     assert device.model == "Volcano Medic"
 
@@ -167,7 +188,7 @@ async def test_device_registry_model_rendering(
     mock_volcano.device_updated()
     await hass.async_block_till_done()
 
-    device = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    device = _volcano_device(device_registry, init_integration)
     assert device is not None
     assert device.model == "Volcano Hybrid"
 
@@ -180,7 +201,7 @@ async def test_remove_config_entry_device(
     entry = init_integration
     device_registry = dr.async_get(hass)
 
-    current = device_registry.async_get_device({(DOMAIN, VOLCANO_ADDRESS)})
+    current = _volcano_device(device_registry, init_integration)
     assert current is not None
     assert not await async_remove_config_entry_device(hass, entry, current)
 

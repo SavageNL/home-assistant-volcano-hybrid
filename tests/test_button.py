@@ -14,13 +14,14 @@ from homeassistant.components.button import (
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from . import FakeVolcanoBLE, get_entity_id, make_ble_device, make_service_info
+from .ha_common import async_fire_time_changed
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 
 async def test_reconnect_button(

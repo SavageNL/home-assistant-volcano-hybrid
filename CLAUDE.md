@@ -17,6 +17,7 @@ podman run --rm -v "<repo>:/workspace" -w /workspace python:3.14 sh -c "pip inst
 On Linux (CI uses ubuntu-latest, the devcontainer works too):
 
 - `scripts/test` — pytest (`scripts/test tests/test_climate.py -k name` for a single test)
+- `scripts/test_latest_ha` — the same tests against the newest Home Assistant release, in `.venv-latest-ha` (`--ha 2026.11.3` for a given one; other arguments go to pytest). Run it before tagging a release: the pinned environment cannot see what newer releases deprecated or removed. CI runs it on every push and weekly.
 - `scripts/lint` — ruff format + ruff check --fix + strict mypy
 - `pytest tests --cov=custom_components.volcano_hybrid` — coverage (Silver requires ≥95%; config_flow.py must be 100%)
 
@@ -25,6 +26,8 @@ Caveat: when the repo is bind-mounted from NTFS into a Linux container, every fi
 Ruff runs with `select = ["ALL"]` and mypy mirrors the strict settings HA core applies to platinum integrations — both configs are based on HA core's and the comments in `.ruff.toml` explain each ignore.
 
 ## Dependency pinning rules
+
+There are two test environments. `requirements.txt` is the pinned one, described below. `requirements-latest.txt` deliberately pins nothing: it installs Home Assistant's own test package, `pytest-homeassistant`, which is released with every Home Assistant version from 2026.11 and pins that release and its bluetooth libraries, so it always resolves to the newest one. Keep its `>=2026.11.0` floor: the 0.1.x releases under that name are an unrelated old project that pip falls back to on a Python too old for the current ones. `pytest-homeassistant-custom-component` stopped following Home Assistant at 2026.10, so moving the pinned environment past that means switching it to `pytest-homeassistant` (the two must not be installed together).
 
 `requirements.txt` is dev/test only (the manifest declares the runtime requirements). Two pins are constrained:
 
@@ -121,7 +124,11 @@ Commands flow entity → `coordinator.set_*` → `_async_command`, which convert
 
 ## Tests
 
-`tests/` uses `pytest-homeassistant-custom-component` (asyncio_mode auto). Two levels of fakes:
+`tests/` uses `pytest-homeassistant-custom-component` in the pinned environment and Home Assistant's `pytest-homeassistant` against the newest release (asyncio_mode auto). Import their helpers from `tests/ha_common.py`, never from either package, so the tests run on both. `pytest.ini` disables the respx pytest plugin: from 2026.12 Home Assistant aliases httpx to httpx2 on import, and that plugin imports httpx first.
+
+Every test fails when Home Assistant reports a deprecated API in use by this integration (`fail_on_deprecation_reports` in `conftest.py`, matching in `tests/deprecations.py`). Home Assistant only logs these, under our modules' loggers or its own naming us, so without the guard they pass unnoticed. Reports made when a class is defined happen at import, outside any test, so `test_deprecation_guard.py` also imports every module in a fresh interpreter. A deprecation is fixed in a way that keeps working on the minimum Home Assistant in `hacs.json`: when the replacement does not exist there, pick the API by feature detection (see `_ATTR_PREFIX` in `climate.py`) or use one both releases offer.
+
+Two levels of fakes:
 
 - `FakeDevice(family)` (`tests/__init__.py`, alias `FakeVolcanoBLE`) replaces the whole protocol layer via the `mock_volcano` fixture — used by entity/coordinator/init tests. The `device_family` fixture picks the family (default Volcano Hybrid; parametrize it indirectly for another), and the `init_integration` fixture sets up a full config entry for that family against the fake.
 - `tests/fakes.py` fakes the layer below: `FakeBleakClient` stands in for the bleak client and `SimulatedQvap` plays a Venty/Veazy on top of it (answering frames the way the spec says, in or out of its bootloader). They are used to test the protocol layer, including notification races and pending-write replay.

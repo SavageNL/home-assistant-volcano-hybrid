@@ -11,7 +11,6 @@ from homeassistant.config_entries import SOURCE_BLUETOOTH, SOURCE_USER
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.volcano_hybrid.config_flow import VolcanoHybridConfigFlow
 from custom_components.volcano_hybrid.const import (
@@ -30,6 +29,7 @@ from . import (
     VOLCANO_NAME,
     make_service_info,
 )
+from .ha_common import MockConfigEntry
 
 OTHER_ADDRESS = "11:22:33:44:55:66"
 OTHER_NAME = "S&B VOLCANO H 654321"

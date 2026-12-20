@@ -12,7 +12,6 @@ from bleak import BleakError
 from habluetooth import get_manager
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.volcano_hybrid.coordinator import whole_degree_target
 from custom_components.volcano_hybrid.volcano_ble import (
@@ -21,10 +20,12 @@ from custom_components.volcano_hybrid.volcano_ble import (
 )
 
 from . import FakeVolcanoBLE, get_entity_id, make_ble_device, make_service_info
+from .ha_common import async_fire_time_changed
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from .ha_common import MockConfigEntry
 
 _DEVICE_PATCH = "homeassistant.components.bluetooth.async_ble_device_from_address"
 _INFO_PATCH = "homeassistant.components.bluetooth.async_last_service_info"
