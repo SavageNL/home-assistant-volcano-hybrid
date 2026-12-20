@@ -2,7 +2,10 @@
 
 Your vaporizer on your dashboard: see the temperature, set it in one tap, and get told when it is ready. For the Volcano Hybrid, Crafty, Venty and Veazy, over Bluetooth.
 
-[![The Volcano Hybrid as a climate entity](resources/climate_entity.png)](https://savagenl.github.io/home-assistant-volcano-hybrid/dashboards/)
+<a href="https://savagenl.github.io/home-assistant-volcano-hybrid/dashboards/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./resources/climate_entity_dark.png 2x">
+  <img alt="The Volcano Hybrid as a climate entity, heating to 185 °C" src="./resources/climate_entity_light.png" width="420">
+</picture></a>
 
 **[Try it in your browser](https://savagenl.github.io/home-assistant-volcano-hybrid/)**, then copy the dashboard you like. Scripts and automations are one click to import.
 
