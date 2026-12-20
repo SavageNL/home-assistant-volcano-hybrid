@@ -1,0 +1,504 @@
+{#-
+  The landing page. docs/index.md selects it with `template: home.html`; its
+  Markdown holds only the live demo (it needs pymdownx.snippets to pull in the
+  dashboard YAML) and is rendered where {{ page.content }} sits below. All the
+  other copy lives here so the icons can be inlined from Material's set.
+
+  The page skips Material's header, navigation and footer for its own, and
+  everything it draws sits under a `.vl` element so docs/assets/landing.css
+  cannot leak into the other pages.
+-#}
+{% extends "main.html" %}
+
+{% macro icon(name) -%}
+  {% include ".icons/" ~ name ~ ".svg" %}
+{%- endmacro %}
+
+{% set repo = "https://github.com/SavageNL/home-assistant-volcano-hybrid" %}
+{% set marketplace = "https://my.home-assistant.io/redirect/marketplace_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration" %}
+{% set hacs = "https://my.home-assistant.io/redirect/hacs_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration" %}
+
+{% block htmltitle %}
+  <title>Storz &amp; Bickel for Home Assistant — your vaporizer on your dashboard</title>
+{% endblock %}
+
+{% block extrahead %}
+  <meta property="og:title" content="Storz &amp; Bickel for Home Assistant">
+  <meta property="og:description" content="Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth. Live dashboards, one-click install from the Marketplace, no cloud.">
+  <meta name="theme-color" content="#0B0A09">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Only on this page: Material's own main column is replaced by the hero
+       block below, which runs the full width of the window. */
+    html, body, .md-container { background: #0b0a09; }
+    .md-main { display: none; }
+  </style>
+{% endblock %}
+
+{% block header %}
+  {% include "partials/header.html" %}
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+{% block site_nav %}{% endblock %}
+{% block container %}{% endblock %}
+
+{% block hero %}
+<div class="vl" id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Free &amp; open source · One-click install · Local Bluetooth</span>
+        <h1>Your vaporizer, <em>on your dashboard.</em></h1>
+        <p class="lead">See the temperature at a glance, switch between your favourite settings with one tap, and let the room tell you when it is ready. A Home Assistant integration for Storz &amp; Bickel's Volcano Hybrid, Crafty, Venty and Veazy.</p>
+        <ul class="chips" aria-label="Supported devices">
+          <li><a class="chip ok" href="#devices" data-tip="Tested on hardware">Volcano Hybrid ✓</a></li>
+          <li><a class="chip ok" href="#devices" data-tip="Tested on hardware">Crafty+ ✓</a></li>
+          <li><a class="chip ask" href="#devices" data-tip="Not tested on hardware yet. Own one? Let us know how it works.">Crafty</a></li>
+          <li><a class="chip ask" href="#devices" data-tip="Not tested on hardware yet. Own one? Let us know how it works.">Venty</a></li>
+          <li><a class="chip ask" href="#devices" data-tip="Not tested on hardware yet. Own one? Let us know how it works.">Veazy</a></li>
+        </ul>
+        <div class="cta">
+          <a class="btn btn-primary" href="#demo">{{ icon("material/gesture-tap") }} Try the live dashboard</a>
+          <a class="btn btn-ghost" href="{{ marketplace }}">{{ icon("material/download") }} Open in the Marketplace</a>
+        </div>
+        <div class="ver-line" id="vl-version"></div>
+      </div>
+
+      <div class="device" aria-hidden="true">
+        <svg viewBox="0 0 640 560">
+        <defs>
+          <linearGradient id="vl-shell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1b1e"/><stop offset=".3" stop-color="#3b3d42"/><stop offset=".55" stop-color="#2a2b2f"/><stop offset="1" stop-color="#141517"/></linearGradient>
+          <linearGradient id="vl-base" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121315"/><stop offset=".35" stop-color="#2a2b2f"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>
+          <linearGradient id="vl-grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1d20"/><stop offset=".4" stop-color="#36383d"/><stop offset="1" stop-color="#18191b"/></linearGradient>
+          <linearGradient id="vl-bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#ffb347" stop-opacity=".12"/></linearGradient>
+        </defs>
+          <ellipse cx="320" cy="548" rx="310" ry="12" fill="#000" opacity=".55"/>
+          <g transform="translate(14,262) scale(.92)"><g>
+          <path class="bag" d="M160,-40 C130,-44 120,-64 120,-98 L120,-180 C120,-208 138,-224 160,-224 C182,-224 200,-208 200,-180 L200,-98 C200,-64 190,-44 160,-40 Z" fill="url(#vl-bag)" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+          <rect x="150" y="-46" width="20" height="12" rx="3" fill="#ececec"/>
+          <rect x="138" y="-36" width="44" height="40" rx="6" fill="url(#vl-grip)"/>
+          <path d="M142,-28H178M142,-22H178M142,-16H178M142,-10H178M142,-4H178" stroke="#000" stroke-width="1.2"/>
+          <rect x="62" y="290" width="22" height="10" rx="3" fill="#0b0b0c"/>
+          <rect x="236" y="290" width="22" height="10" rx="3" fill="#0b0b0c"/>
+          <path d="M16,212 L304,212 L300,286 Q160,296 20,286 Z" fill="url(#vl-base)"/>
+          <rect x="6" y="202" width="308" height="12" rx="4" fill="#26272b" stroke="#3c3e43" stroke-width="1"/>
+          <path d="M126,24 L194,24 L312,204 L8,204 Z" fill="url(#vl-shell)"/>
+          <path d="M126,24 L194,24 L312,204" fill="none" stroke="#55585e" stroke-opacity=".5"/>
+          <rect x="124" y="2" width="72" height="26" rx="4" fill="#202124"/>
+          <ellipse cx="160" cy="3" rx="36" ry="4" fill="#33353a"/>
+          <path d="M160,60 C151,60 146,65 141,73 L82,168 C75,180 81,190 95,190 L225,190 C239,190 245,180 238,168 L179,73 C174,65 169,60 160,60 Z" fill="#0a0a0b" stroke="#34363b"/>
+          <rect x="124" y="104" width="72" height="44" rx="3" fill="#1c1d20"/>
+          <text id="vl-display" x="168" y="122" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="500" fill="#ff8a1f">185°</text>
+          <text x="168" y="142" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="500" fill="#f1ece6">185°</text>
+          <circle cx="132" cy="134" r="3" fill="none" stroke="#5aa9ff" stroke-width="1.2"/>
+          <g fill="none" stroke="#c9ccd1" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M100,148 L112,128 L124,148 Z"/><path d="M107,142h10"/>
+            <path d="M196,148 L208,128 L220,148 Z"/><path d="M203,142h10M208,137v10"/>
+            <rect x="98" y="156" width="28" height="11" rx="5.5"/>
+            <rect x="194" y="156" width="28" height="11" rx="5.5"/>
+          </g>
+        </g></g>
+          <g transform="translate(340,266)"><g>
+          <rect x="0" y="4" width="90" height="276" rx="12" fill="url(#vl-grip)"/>
+          <rect x="18" y="0" width="54" height="12" rx="4" fill="#141517"/>
+          <path d="M4,16H86M4,22H86M4,28H86M4,34H86M4,40H86M4,46H86M4,52H86M4,58H86" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M2,64H88" stroke="#0a0b0c" stroke-width="3"/>
+          <path d="M4,72H86M4,78H86M4,84H86M4,90H86M4,96H86M4,102H86M4,108H86" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="88" y="20" width="3" height="8" fill="#f07a22"/>
+          <rect x="22" y="166" width="46" height="30" rx="2" fill="#0b0f0b"/>
+          <text x="45" y="183" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3ddc61">185°</text>
+          <rect x="27" y="188" width="28" height="4" fill="#3ddc61"/>
+          <path d="M37,222 L45,210 L53,222 Q45,226 37,222 Z" fill="#f07a22"/>
+          <path d="M37,234 Q45,230 53,234 L45,246 Z" fill="#f07a22"/>
+        </g></g>
+          <g transform="translate(446,332)"><g>
+          <rect x="52" y="0" width="50" height="14" rx="3" fill="#17181a"/>
+          <rect x="0" y="8" width="110" height="206" rx="10" fill="url(#vl-grip)"/>
+          <rect x="3" y="10" width="104" height="30" rx="8" fill="#202124"/>
+          <path d="M8,16H102M8,22H102M8,28H102M8,34H102" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M74,44 V158" stroke="#0d0e10" stroke-width="2"/>
+          <path d="M6,46H70M6,52H70M6,58H70M6,64H70M6,70H70M6,76H70M6,82H70M6,88H70M6,94H70M6,100H70M6,106H70M6,112H70M6,118H70M6,124H70M6,130H70M6,136H70M6,142H70M6,148H70M6,154H70" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M78,46H104M78,52H104M78,58H104M78,64H104" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="0" y="160" width="110" height="54" rx="9" fill="#2b2c30"/>
+          <rect x="12" y="180" width="28" height="9" rx="4.5" fill="#5cf07a" style="filter:drop-shadow(0 0 5px #5cf07a)"/>
+          <rect x="-2" y="178" width="4" height="12" rx="2" fill="#f07a22"/>
+          <rect x="108" y="178" width="4" height="12" rx="2" fill="#e0402a"/>
+        </g></g>
+          <g transform="translate(568,306)"><g>
+          <rect x="0" y="4" width="70" height="236" rx="11" fill="url(#vl-grip)"/>
+          <rect x="14" y="0" width="42" height="11" rx="4" fill="#141517"/>
+          <path d="M4,14H66M4,20H66M4,26H66M4,32H66M4,38H66M4,44H66M4,50H66" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M2,60H68" stroke="#0a0b0c" stroke-width="3"/>
+          <path d="M4,68H66M4,74H66M4,80H66M4,86H66M4,92H66M4,98H66" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="0" y="108" width="70" height="132" rx="10" fill="#2a2b2e"/>
+          <circle cx="35" cy="128" r="2.5" fill="#5aa9ff"/>
+        </g></g>
+        </svg>
+
+        <div class="float-tile tile-climate">
+          <span class="ic">{{ icon("material/thermometer") }}</span>
+          <div><b>Volcano Hybrid</b><span id="vl-tile-state">Heating · 182 °C</span></div>
+        </div>
+        <div class="float-tile tile-ready">
+          <span class="ic">{{ icon("material/check-circle-outline") }}</span>
+          <div><b>Ready</b><span>Your Volcano hit 185 °C</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live demo: the dashboards are what this site is for -->
+  <section class="demo-section" id="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Live demo</span>
+        <h2>Go on, <em>turn the dial.</em></h2>
+        <p>Try the dashboard before you install anything: set a temperature, switch heat and air, press a preset. Like it? Copy the YAML into your own Home Assistant and it works the same with your device.</p>
+      </div>
+      <div class="demo-hints">
+        <span class="hint"><b>Drag</b> the ring to set the target</span>
+        <span class="hint"><b>Tap</b> the flame or fan to switch heat and pump</span>
+        <span class="hint"><b>Press</b> a preset to jump straight to it</span>
+      </div>
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">homeassistant.local:8123/volcano</span>
+          <span class="live-pill">Live</span>
+        </div>
+        {{ page.content }}
+      </div>
+      <p class="demo-note">Demo only: not connected to a real device.</p>
+      <div class="demo-foot">
+        <p>Paste it in and it works: nothing else to install. It looks just as good on your phone.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="{{ 'dashboards/' | url }}">{{ icon("material/view-dashboard-outline") }} Copy this dashboard</a>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <a class="dash-card" href="{{ 'dashboards/#complete-dashboard-using-only-stock-cards' | url }}">
+          <span class="tag ok">Live</span>
+          <h3>The complete dashboard</h3>
+          <p>Control, presets, status and every setting on one Sections view. The one above.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+        <a class="dash-card" href="{{ 'dashboards/#grid-with-shut-off-timer-and-current-states' | url }}">
+          <span class="tag ok">Live</span>
+          <h3>Compact thermostat</h3>
+          <p>A heading with the shut-off timer and a single thermostat card. Fits any existing dashboard.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+        <a class="dash-card" href="{{ 'dashboards/#preset-temperature-buttons' | url }}">
+          <span class="tag ok">Live</span>
+          <h3>Preset buttons</h3>
+          <p>One tap for each temperature you use. Built from Home Assistant's own button card.</p>
+          <span class="more">Get the YAML →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What you get</span>
+        <h2>Everything your device knows, as entities.</h2>
+        <p>The integration speaks each device's own Bluetooth protocol, so what the device shows, Home Assistant shows. And what you can press, an automation can press.</p>
+      </div>
+
+      <div class="feature-hero">
+        <div>
+          <span class="tag">climate.volcano_hybrid</span>
+          <h3>One climate entity per device.</h3>
+          <p>The heater and the target temperature (and on the Volcano, the pump) behave like any thermostat in Home Assistant, so every card, voice assistant and automation already knows how to use them.</p>
+          <ul class="checks">
+            <li>Set the target to the degree</li>
+            <li>Heater as the mode, the Volcano's pump as the fan</li>
+            <li>Shows <em>Heating</em> while it works and <em>Heat</em> once it holds</li>
+            <li>Live updates, straight over Bluetooth</li>
+          </ul>
+        </div>
+        <ul class="entity-list" aria-label="Example entities">
+          <li><span><span class="dom">climate.</span>volcano_hybrid</span><span class="val hot">Heating · 182 → 185 °C</span></li>
+          <li><span><span class="dom">binary_sensor.</span>volcano_hybrid_ready</span><span class="val ok">On</span></li>
+          <li><span><span class="dom">sensor.</span>volcano_hybrid_auto_off_time</span><span class="val">27 min</span></li>
+          <li><span><span class="dom">number.</span>volcano_hybrid_led_brightness</span><span class="val">70 %</span></li>
+          <li><span><span class="dom">switch.</span>volcano_hybrid_vibration_enabled</span><span class="val">On</span></li>
+          <li><span><span class="dom">sensor.</span>volcano_hybrid_last_fault</span><span class="val">None</span></li>
+        </ul>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <span class="ic">{{ icon("material/bell-ring-outline") }}</span>
+          <h3>Know when it is ready</h3>
+          <p>Flash a light when it has reached temperature.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/tune-variant") }}</span>
+          <h3>Every setting</h3>
+          <p>Auto-off time, brightness, vibration, boost temperatures, °C or °F. No app needed.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/alert-circle-outline") }}</span>
+          <h3>Battery and faults</h3>
+          <p>Battery and charging on the portables, and the Volcano's error history in plain words.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/bluetooth-connect") }}</span>
+          <h3>Plays nice with proxies</h3>
+          <p>Works with any adapter or ESPHome Bluetooth proxy, and can hand over to the best one in range.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/lan-disconnect") }}</span>
+          <h3>Let go when you want</h3>
+          <p>Switch auto-connect off and the official app can connect again. Commands still reconnect on demand.</p>
+        </div>
+        <div class="card">
+          <span class="ic">{{ icon("material/update") }}</span>
+          <h3>Firmware watch</h3>
+          <p>An update entity tells you when Storz &amp; Bickel ships firmware this integration was tested with.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scripts and automations -->
+  <section id="sessions">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Sessions</span>
+        <h2>Ready-made sessions. <em>One click</em> to import.</h2>
+        <p>Scripts and automations ship as blueprints: press the import button, pick your device, fill in the temperatures. Prefer YAML? Every one comes as plain YAML too. The bag and whip sessions are made for the Volcano Hybrid.</p>
+      </div>
+      <div class="split">
+        <ul class="recipe-list">
+          <li><a href="{{ 'scripts/fill-a-bag/' | url }}">
+            <span class="ic">{{ icon("material/balloon") }}</span>
+            <span><b>Fill a bag</b><span class="desc">Heat up, wait for Ready, run the pump, done.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/bag-session/' | url }}">
+            <span class="ic">{{ icon("material/stairs-up") }}</span>
+            <span><b>Hands-free bag session</b><span class="desc">A bag at every step of a temperature ladder.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/whip-session/' | url }}">
+            <span class="ic">{{ icon("material/weather-windy") }}</span>
+            <span><b>Whip session</b><span class="desc">Step through temperatures, pump in short bursts.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'scripts/party-rounds/' | url }}">
+            <span class="ic">{{ icon("material/party-popper") }}</span>
+            <span><b>Party rounds</b><span class="desc">A bag per guest, a notch hotter each round.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'automations/temperature-progression/' | url }}">
+            <span class="ic">{{ icon("material/timer-outline") }}</span>
+            <span><b>Temperature progression</b><span class="desc">Climb a ladder over time while the heater is on.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+          <li><a href="{{ 'automations/temperature-steps/' | url }}">
+            <span class="ic">{{ icon("material/swap-vertical") }}</span>
+            <span><b>Temperature steps</b><span class="desc">Step up and down with any button or switch.</span></span>
+            <span class="tag">Blueprint</span></a></li>
+        </ul>
+        <div class="code-card">
+          <div class="head"><span>automations.yaml</span><span class="tag muted">Roll your own</span></div>
+<pre><span class="c"># Flash a light when it is ready</span>
+<span class="k">triggers</span>:
+  - <span class="k">trigger</span>: state
+    <span class="k">entity_id</span>: binary_sensor.volcano_hybrid_ready
+    <span class="k">to</span>: <span class="s">"on"</span>
+<span class="k">actions</span>:
+  - <span class="k">action</span>: light.turn_on
+    <span class="k">target</span>:
+      <span class="k">entity_id</span>: light.living_room
+    <span class="k">data</span>:
+      <span class="k">flash</span>: short
+
+<span class="c"># Switch it off when I leave the house</span>
+<span class="k">triggers</span>:
+  - <span class="k">trigger</span>: zone
+    <span class="k">entity_id</span>: person.me
+    <span class="k">zone</span>: zone.home
+    <span class="k">event</span>: leave
+<span class="k">actions</span>:
+  - <span class="k">action</span>: climate.turn_off
+    <span class="k">target</span>:
+      <span class="k">entity_id</span>: climate.volcano_hybrid</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Devices -->
+  <section id="devices">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Devices</span>
+        <h2>Four devices, one integration.</h2>
+        <p>It started on the Volcano Hybrid, which it is tested on every day. The portables are decoded from the vendor's own app, and become tested as owners confirm them.</p>
+      </div>
+      <div class="device-grid">
+        <div class="dev">
+          <div class="top"><h3>Volcano Hybrid</h3><span class="tag ok">Tested</span></div>
+          <p>Heater, pump, target, every setting and the full fault history. Connected all the time, so it is always ready to go.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Crafty+</h3><span class="tag ok">Tested</span></div>
+          <p>Temperature, heater, boost, battery and charging, all confirmed on a real device.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Crafty</h3><span class="tag muted">Untested</span></div>
+          <p>Same protocol as the Crafty+. Monitor-only below firmware V02.51.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Venty</h3><span class="tag muted">Untested</span></div>
+          <p>Temperature, boost and superboost, battery, charge limits and find device.</p>
+        </div>
+        <div class="dev">
+          <div class="top"><h3>Veazy</h3><span class="tag muted">Untested</span></div>
+          <p>Speaks the same protocol as the Venty, colour included.</p>
+        </div>
+        <div class="dev ask">
+          <div class="top"><h3>Own one?</h3><span class="tag">Help out</span></div>
+          <p>Send the diagnostics download from Home Assistant in an <a href="{{ repo }}/issues">issue</a>. That is how a device becomes tested.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Install</span>
+        <h2>Up and heating in three steps.</h2>
+        <p>You need Home Assistant with a Bluetooth adapter or an ESPHome Bluetooth proxy within reach of the device.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Get it from the Marketplace</h3>
+          <p>One click opens it in Settings › Marketplace. Install it and restart Home Assistant.</p>
+          <a class="btn btn-primary btn-sm" href="{{ marketplace }}">{{ icon("material/home-assistant") }} Open in the Marketplace</a>
+        </div>
+        <div class="step">
+          <h3>Switch the device on</h3>
+          <p>It shows up under discovered devices on its own. Add it, and its climate entity is yours.</p>
+          <a class="btn btn-ghost btn-sm" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=volcano_hybrid">{{ icon("material/link-variant") }} Add integration</a>
+        </div>
+        <div class="step">
+          <h3>Pick a dashboard</h3>
+          <p>Paste one of the dashboards and import a session blueprint or two. That is it.</p>
+          <a class="btn btn-ghost btn-sm" href="{{ 'dashboards/' | url }}">{{ icon("material/view-dashboard-outline") }} Dashboards</a>
+        </div>
+      </div>
+      <p class="install-note">On Home Assistant 2026.10 or older? <a href="{{ hacs }}">Open it in HACS</a> instead. Or download <code>volcano_hybrid.zip</code> from the <a href="{{ repo }}/releases/latest">latest release</a> and unpack it into <code>config/custom_components/volcano_hybrid</code>.</p>
+
+      <div class="callout">
+        {{ icon("material/alert-outline") }}
+        <div>
+          <b>Don't leave it unattended.</b>
+          <p>Bluetooth can drop. Temperature and off commands are retried until the device confirms them, on commands never are, and nothing switches the heater on by surprise. Still: stay with your device while it heats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open by design -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Open by design</span>
+        <h2>Your device. Your network.</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="ic">{{ icon("material/cloud-off-outline") }}</span>
+          <h3>Local only</h3>
+          <p>Straight over Bluetooth, no account and no cloud. It does not even ask Storz &amp; Bickel's server about firmware.</p>
+        </div>
+        <div class="pillar">
+          <span class="ic">{{ icon("material/file-document-outline") }}</span>
+          <h3>The protocol, written down</h3>
+          <p>Every characteristic, bit and confidence level is documented in the repository, for anyone building on it.</p>
+        </div>
+        <div class="pillar">
+          <span class="ic">{{ icon("material/shield-lock-outline") }}</span>
+          <h3>Built to a high bar</h3>
+          <p>Written to the checklist of Home Assistant's top quality tier (strict typing, tested setup, translated errors). It is a custom integration, so it has no official rating.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Good to know.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is this made by Storz &amp; Bickel?</summary>
+          <p>No. It is a community project, free and open source, and not affiliated with or endorsed by Storz &amp; Bickel.</p>
+        </details>
+        <details>
+          <summary>Can I still use the official app?</summary>
+          <p>Yes, just not at the same moment: the devices accept one Bluetooth connection at a time. Turn the <em>Auto connect</em> switch off and Home Assistant lets go; commands you send from Home Assistant still connect on demand.</p>
+        </details>
+        <details>
+          <summary>Why does my Crafty or Venty show as unavailable?</summary>
+          <p>The portables switch Bluetooth off when they are idle to save battery. Wake the device and it connects again. <em>Permanent Bluetooth</em> keeps it reachable, at the cost of some battery.</p>
+        </details>
+        <details>
+          <summary>Does it update the firmware?</summary>
+          <p>No, on purpose. An interrupted flash over a Bluetooth proxy is the worst thing this integration could do, so use the official web app for updates. The firmware entity tells you when there is a tested version to go to.</p>
+        </details>
+        <details>
+          <summary>My Home Assistant uses °F. Does that work?</summary>
+          <p>Yes. The entities follow your unit system, and the session scripts convert their temperatures. The dashboard presets are in °C, so change those numbers to taste.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="wrap">
+      <span class="eyebrow">Open source</span>
+      <h2>Something broken, or an idea?</h2>
+      <p>Open an issue, send a pull request, or tell us about the dashboard you built. The examples on this site live in the repository too.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="{{ repo }}">{{ icon("fontawesome/brands/github") }} View on GitHub</a>
+        <a class="btn btn-ghost" href="{{ repo }}/issues/new/choose">Report a bug</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="vl vl-foot">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="{{ 'dashboards/' | url }}">Dashboards</a>
+      <a href="{{ 'examples/' | url }}">Scripts &amp; automations</a>
+      <a href="{{ repo }}">GitHub</a>
+      <a href="{{ repo }}/releases">Releases</a>
+      <a href="{{ repo }}/issues">Issues</a>
+      <a href="{{ repo }}/blob/main/LICENSE">MIT licence</a>
+    </nav>
+    <p>A community integration, not affiliated with Storz &amp; Bickel. Volcano, Crafty, Venty and Veazy are trademarks of their owners.</p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/landing.js' | url }}"></script>
+{% endblock %}

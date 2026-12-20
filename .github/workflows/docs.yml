@@ -6,6 +6,8 @@ on:
       - "main"
     paths:
       - "docs/**"
+      - "overrides/**"
+      - "docs_hooks/**"
       - "blueprints/**"
       - "examples/**"
       - "mkdocs.yml"
@@ -16,6 +18,8 @@ on:
       - "main"
     paths:
       - "docs/**"
+      - "overrides/**"
+      - "docs_hooks/**"
       - "blueprints/**"
       - "examples/**"
       - "mkdocs.yml"

@@ -1,0 +1,71 @@
+type: grid
+cards:
+  - type: heading
+    heading: Presets
+    heading_style: title
+    icon: mdi:thermometer
+  - type: button
+    name: "179"
+    icon: mdi:thermometer-low
+    grid_options:
+      columns: full
+    tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 179
+  - type: button
+    name: "185"
+    icon: mdi:thermometer
+    grid_options:
+      columns: full
+    tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 185
+  - type: button
+    name: "191"
+    icon: mdi:thermometer
+    grid_options:
+      columns: full
+    tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 191
+  - type: button
+    name: "199"
+    icon: mdi:thermometer
+    grid_options:
+      columns: full
+    tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 199
+  - type: button
+    name: "209"
+    icon: mdi:thermometer-high
+    grid_options:
+      columns: full
+    tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 209

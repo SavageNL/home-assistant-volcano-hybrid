@@ -29,6 +29,8 @@ List the temperatures low to high: a rung the chamber is already above is treate
 
     A standalone script with the same steps. Its values are script fields, so you can pick a ladder each time you run it, or pass them with `data:` from a dashboard button or an automation.
 
+    <!-- preset-picker: ladders -->
+
     ```yaml
     alias: Volcano bag session
     description: >-
@@ -118,6 +120,6 @@ List the temperatures low to high: a rung the chamber is already above is treate
           entity_id: "{{ volcano_entity }}"
     ```
 
-Ready-made ladders for the `temperatures` field are on the [Presets](../presets.md#ladders) page.
+Ready-made ladders for the `temperatures` field are on the [Presets](../presets.md#ladders) page; the drop-down above the YAML fills one in for you.
 
 The script runs in `single` mode, so starting it again while it's running does nothing. If you stop it part-way, it doesn't clean up after itself: turn the fan and heater off yourself.

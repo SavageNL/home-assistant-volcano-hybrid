@@ -1,5 +1,5 @@
-site_name: Volcano Hybrid examples
-site_description: Dashboards, scripts and automations for the Storz & Bickel Home Assistant integration
+site_name: Storz & Bickel for Home Assistant
+site_description: Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth, with live dashboards and session blueprints
 site_url: https://savagenl.github.io/home-assistant-volcano-hybrid/
 repo_url: https://github.com/SavageNL/home-assistant-volcano-hybrid
 repo_name: SavageNL/home-assistant-volcano-hybrid
@@ -7,6 +7,7 @@ edit_uri: edit/main/docs/
 
 nav:
   - Home: index.md
+  - Examples: examples.md
   - Dashboards: dashboards.md
   - Scripts:
       - scripts/fill-a-bag.md
@@ -21,24 +22,19 @@ nav:
 
 theme:
   name: material
+  # The landing page (home.html) is a template of its own; see docs/index.md.
+  custom_dir: overrides
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   icon:
     logo: material/volcano-outline
     repo: fontawesome/brands/github
+  # Dark only, like the landing page: one look across the whole site.
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: deep orange
-      accent: amber
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: deep orange
-      accent: amber
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+    scheme: slate
+    primary: custom
+    accent: custom
   features:
     - content.code.copy
     - content.tabs.link
@@ -69,8 +65,20 @@ markdown_extensions:
 watch:
   - examples
 
+# No search: the header has no field for it, and the page list covers the site.
+plugins: []
+
+# Fills the preset drop-downs on the script pages from examples/presets/.
+hooks:
+  - docs_hooks/preset_picker.py
+
+extra_css:
+  - assets/site.css
+  - assets/landing.css
+
 extra_javascript:
   - javascripts/ha-demo.js
+  - javascripts/copy-values.js
 
 validation:
   omitted_files: warn

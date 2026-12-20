@@ -2,7 +2,7 @@
 
 Paste these into a dashboard's raw configuration editor (or a card's YAML editor). The entity ids assume the default device name, `volcano_hybrid`; adjust them if your device got another name.
 
-The first two examples are live: they are Home Assistant's own cards running in
+All three examples are live: they are Home Assistant's own cards running in
 your browser against a made-up Volcano Hybrid, so you can turn the heater and
 pump on and off or drag the target temperature. Nothing here talks to a real
 device.
@@ -66,12 +66,21 @@ An example grid with a header and a thermostat entity (both standard Home Assist
 --8<-- "dashboards/grid.yaml"
 ```
 
-## Button cards for preset temperatures
+## Preset temperature buttons
 
-![Climate entity](images/set_temperature.png)
+One full-width button per temperature: each sets the Volcano to that temperature and switches the
+heater on, using Home Assistant's own button card. Tap one in the demo, and the
+thermostat above shows the new target. Change the names and temperatures to
+the ones you use.
 
-Example grid using [Button Card](https://github.com/custom-cards/button-card) to easily set pre-defined temperatures.
+<div class="ha-demo">
+<ha-embed-section provider="volcano">
+<script type="text/yaml">
+--8<-- "dashboards/presets.yaml"
+</script>
+</ha-embed-section>
+</div>
 
 ```yaml
---8<-- "dashboards/button-card.yaml"
+--8<-- "dashboards/presets.yaml"
 ```

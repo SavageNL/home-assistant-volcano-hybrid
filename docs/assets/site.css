@@ -1,0 +1,212 @@
+/* The look of the documentation pages, matched to the landing page
+   (assets/landing.css): a dark header, an orange accent and Space Grotesk
+   headings. Material's `primary: custom` and `accent: custom` read these. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  --md-primary-fg-color: #151311;
+  --md-primary-fg-color--light: #1d1a17;
+  --md-primary-fg-color--dark: #0b0a09;
+  --md-primary-bg-color: #f1ece6;
+  --md-primary-bg-color--light: rgba(241, 236, 230, 0.7);
+  --md-accent-fg-color: #e8540e;
+  --md-accent-fg-color--transparent: rgba(232, 84, 14, 0.1);
+  --md-typeset-a-color: #c2410c;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 25;
+  --md-default-bg-color: #0b0a09;
+  --md-default-bg-color--light: rgba(11, 10, 9, 0.54);
+  --md-code-bg-color: #151311;
+  --md-footer-bg-color: #0b0a09;
+  --md-footer-bg-color--dark: #070605;
+  --md-accent-fg-color: #ff8a1f;
+  --md-accent-fg-color--transparent: rgba(255, 138, 31, 0.12);
+  --md-typeset-a-color: #ffb347;
+}
+
+.md-header {
+  border-bottom: 1px solid #27231f;
+}
+
+.md-header__topic:first-child,
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+}
+
+.md-typeset h2 {
+  font-weight: 600;
+}
+
+/* The header is the landing page's own (overrides/partials/header.html,
+   styled in landing.css). Below Material's sidebar breakpoint the page list
+   folds into a drawer, opened by the menu button only these pages have. */
+.vl-top .vl-drawer {
+  display: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  margin-right: -12px;
+  color: #a39b92;
+  cursor: pointer;
+}
+.vl-top .vl-drawer svg {
+  width: 24px;
+  height: 24px;
+}
+@media screen and (max-width: 76.234375em) {
+  .vl-top .vl-drawer {
+    display: grid;
+  }
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    top: 64px;
+  }
+}
+/* Anchors on documentation pages land below the 64px header. (Not on html:
+   that would add to the landing sections' own scroll-margin.) */
+.md-typeset [id] {
+  scroll-margin-top: 80px;
+}
+
+/* Content blocks drawn like the landing page's panels: a dark card with a
+   hairline border and rounded corners, the orange accent on hover. */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="slate"] .md-typeset .grid > .card {
+  background: #151311;
+  border: 1px solid #27231f;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover,
+[data-md-color-scheme="slate"] .md-typeset .grid > .card:hover {
+  border-color: rgba(255, 138, 31, 0.45);
+  box-shadow: none;
+}
+.md-typeset .grid.cards > ul > li > p:first-child,
+.md-typeset .grid.cards > ul > li > p:first-child strong {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.md-typeset .grid.cards .twemoji,
+.md-typeset .grid.cards svg {
+  color: #ff8a1f;
+}
+[data-md-color-scheme="slate"] .md-typeset pre > code,
+[data-md-color-scheme="slate"] .md-typeset .highlight {
+  border-radius: 9px;
+}
+[data-md-color-scheme="slate"] .md-typeset .highlight {
+  border: 1px solid #27231f;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  background: #151311;
+  border: 1px solid #27231f;
+  border-left: 3px solid #ff8a1f;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.md-typeset .md-button {
+  border-radius: 9px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.md-typeset .md-button--primary {
+  background: linear-gradient(160deg, #ffb347, #e8540e);
+  border: 0;
+  color: #1a0d04;
+}
+/* The sidebar repeats the site name the header already shows. */
+.md-nav--primary > .md-nav__title {
+  display: none;
+}
+[data-md-color-scheme="slate"] .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active {
+  color: #ffb347;
+}
+[data-md-color-scheme="slate"] .md-nav__item--section > .md-nav__link {
+  font: 500 11px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff8a1f;
+}
+
+/* Blueprint / YAML tabs: one outlined panel, so the text under a tab reads
+   as part of that choice rather than as the page's own copy. */
+.md-typeset .tabbed-set {
+  border: 1px solid #27231f;
+  border-radius: 12px;
+  background: #100e0d;
+  overflow: hidden;
+}
+.md-typeset .tabbed-labels {
+  background: #151311;
+  box-shadow: inset 0 -1px 0 #27231f;
+  padding: 0 8px;
+}
+.md-typeset .tabbed-content {
+  padding: 4px 20px 8px;
+}
+
+/* Copy buttons beside table values (javascripts/copy-values.js). */
+.md-typeset .copy-value {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 6px;
+  color: #a39b92;
+  cursor: pointer;
+}
+.md-typeset .copy-value:hover {
+  color: #ffb347;
+  background: #1d1a17;
+}
+.md-typeset .copy-value.copied {
+  color: #43c08a;
+}
+.md-typeset .copy-value svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* Preset drop-down above a script's YAML (docs_hooks/preset_picker.py). */
+.md-typeset .preset-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+}
+.md-typeset .preset-picker label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #a39b92;
+}
+.md-typeset .preset-picker select {
+  min-width: 260px;
+  padding: 7px 10px;
+  border: 1px solid #3d3731;
+  border-radius: 8px;
+  background: #151311;
+  color: #f1ece6;
+  font: inherit;
+}
+.md-typeset .preset-picker select:focus {
+  outline: 2px solid rgba(255, 138, 31, 0.5);
+  outline-offset: 1px;
+}
