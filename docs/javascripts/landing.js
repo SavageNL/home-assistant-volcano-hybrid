@@ -76,22 +76,40 @@
       links.set(section, link);
     }
   }
-  if (links.size > 0 && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            for (const link of links.values()) {
-              link.classList.remove("active");
-            }
-            links.get(entry.target).classList.add("active");
-          }
+  if (links.size > 0) {
+    // The section whose top has passed just below the header is the active
+    // one. Measured on scroll, so it follows a nav click straight away.
+    const setActive = () => {
+      const line = 80;
+      let current = null;
+      for (const section of links.keys()) {
+        if (section.getBoundingClientRect().top <= line) {
+          current = section;
+        }
+      }
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        current = [...links.keys()].pop();
+      }
+      for (const [section, link] of links) {
+        link.classList.toggle("active", section === current);
+      }
+    };
+    let queued = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            setActive();
+          });
         }
       },
-      { rootMargin: "-45% 0px -50% 0px" },
+      { passive: true },
     );
-    for (const section of links.keys()) {
-      observer.observe(section);
-    }
+    setActive();
   }
 })();
