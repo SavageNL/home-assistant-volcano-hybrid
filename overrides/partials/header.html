@@ -23,7 +23,7 @@
       <a href="{{ home }}#sessions">Sessions</a>
       <a href="{{ home }}#devices">Devices</a>
       <a href="{{ home }}#faq">FAQ</a>
-      <a {% if not on_home %}class="active" {% endif %}href="{{ 'dashboards/' | url }}">Examples</a>
+      <a {% if not on_home %}class="active" {% endif %}href="{{ 'examples/' | url }}">Examples</a>
     </nav>
     <a class="gh-link" href="{{ config.repo_url }}" aria-label="The integration on GitHub" title="GitHub">{% include ".icons/fontawesome/brands/github.svg" %}</a>
     <a class="btn btn-primary btn-sm" href="{{ home }}#install">Install</a>
