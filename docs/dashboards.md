@@ -69,7 +69,7 @@ An example grid with a header and a thermostat entity (both standard Home Assist
 ## Preset temperature buttons
 
 One full-width button per temperature: each sets the Volcano to that temperature and switches the
-heater on, using Home Assistant's own button card. Tap one in the demo, and the
+heater on, using Home Assistant's own tile card. Tap one in the demo, and the
 thermostat above shows the new target. Change the names and temperatures to
 the ones you use.
 

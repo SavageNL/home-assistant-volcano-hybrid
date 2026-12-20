@@ -68,6 +68,10 @@ watch:
 # No search: the header has no field for it, and the page list covers the site.
 plugins: []
 
+# Fills the preset drop-downs on the script pages from examples/presets/.
+hooks:
+  - docs_hooks/preset_picker.py
+
 extra_css:
   - assets/site.css
   - assets/landing.css

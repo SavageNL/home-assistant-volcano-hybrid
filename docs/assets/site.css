@@ -181,3 +181,32 @@
   height: 15px;
   fill: currentColor;
 }
+
+/* Preset drop-down above a script's YAML (docs_hooks/preset_picker.py). */
+.md-typeset .preset-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+}
+.md-typeset .preset-picker label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #a39b92;
+}
+.md-typeset .preset-picker select {
+  min-width: 260px;
+  padding: 7px 10px;
+  border: 1px solid #3d3731;
+  border-radius: 8px;
+  background: #151311;
+  color: #f1ece6;
+  font: inherit;
+}
+.md-typeset .preset-picker select:focus {
+  outline: 2px solid rgba(255, 138, 31, 0.5);
+  outline-offset: 1px;
+}

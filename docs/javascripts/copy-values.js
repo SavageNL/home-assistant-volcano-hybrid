@@ -40,3 +40,90 @@
     code.after(button);
   }
 })();
+
+// Preset drop-downs above a script's YAML (built by docs_hooks/preset_picker.py):
+// the chosen preset's values are written into the YAML block right after it,
+// so the block's own copy button copies the script with that preset filled in.
+(() => {
+  // Each pattern's first group is a value the picker replaces.
+  const PATTERNS = {
+    temperatures: [
+      /\btemperatures:\n(?:.*\n)*?\s+default: (\[[^\]\n]*\])/d,
+      /temperatures \| default\((\[[^\]\n]*\])\)/d,
+    ],
+    hold_minutes: [
+      /\bhold_minutes:\n(?:.*\n)*?\s+default: ([\d.]+)/d,
+      /hold_minutes \| default\(([\d.]+)\)/d,
+    ],
+  };
+
+  const textNodes = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      nodes.push(walker.currentNode);
+    }
+    return nodes;
+  };
+
+  // Replaces characters start..end of the element's text, which the syntax
+  // highlighter may have split over several spans, keeping the spans.
+  const replaceRange = (root, start, end, text) => {
+    let pos = 0;
+    let placed = false;
+    for (const node of textNodes(root)) {
+      const from = pos;
+      const to = pos + node.data.length;
+      pos = to;
+      if (to <= start || from >= end) {
+        continue;
+      }
+      const head = node.data.slice(0, Math.max(0, start - from));
+      const tail = node.data.slice(Math.max(0, Math.min(node.data.length, end - from)));
+      node.data = head + (placed ? "" : text) + tail;
+      placed = true;
+    }
+  };
+
+  const current = (code, key) => {
+    const match = PATTERNS[key][0].exec(code.textContent);
+    return match ? match[1] : null;
+  };
+
+  const apply = (code, values) => {
+    for (const [key, value] of Object.entries(values)) {
+      for (const pattern of PATTERNS[key] ?? []) {
+        const match = pattern.exec(code.textContent);
+        if (match) {
+          const [start, end] = match.indices[1];
+          replaceRange(code, start, end, String(value));
+        }
+      }
+    }
+  };
+
+  const normal = (text) => (text ?? "").replace(/\s+/g, "");
+
+  for (const picker of document.querySelectorAll(".preset-picker")) {
+    let next = picker.nextElementSibling;
+    while (next && !next.querySelector("pre code")) {
+      next = next.nextElementSibling;
+    }
+    const code = next?.querySelector("pre code");
+    const select = picker.querySelector("select");
+    if (!code || !select) {
+      continue;
+    }
+    // Start on the preset the YAML already holds.
+    for (const option of select.options) {
+      const values = JSON.parse(option.value);
+      if (
+        Object.entries(values).every(([key, value]) => normal(current(code, key)) === normal(value))
+      ) {
+        option.selected = true;
+        break;
+      }
+    }
+    select.addEventListener("change", () => apply(code, JSON.parse(select.value)));
+  }
+})();

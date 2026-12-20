@@ -4,9 +4,12 @@ cards:
     heading: Presets
     heading_style: title
     icon: mdi:thermometer
-  - type: button
+  - type: tile
+    entity: climate.volcano_hybrid
     name: "179"
-    show_icon: false
+    icon: mdi:thermometer-low
+    hide_state: true
+    vertical: false
     grid_options:
       columns: full
       rows: 1
@@ -18,9 +21,20 @@ cards:
       data:
         hvac_mode: heat
         temperature: 179
-  - type: button
+    icon_tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 179
+  - type: tile
+    entity: climate.volcano_hybrid
     name: "185"
-    show_icon: false
+    icon: mdi:thermometer
+    hide_state: true
+    vertical: false
     grid_options:
       columns: full
       rows: 1
@@ -32,9 +46,20 @@ cards:
       data:
         hvac_mode: heat
         temperature: 185
-  - type: button
+    icon_tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 185
+  - type: tile
+    entity: climate.volcano_hybrid
     name: "191"
-    show_icon: false
+    icon: mdi:thermometer
+    hide_state: true
+    vertical: false
     grid_options:
       columns: full
       rows: 1
@@ -46,9 +71,20 @@ cards:
       data:
         hvac_mode: heat
         temperature: 191
-  - type: button
+    icon_tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 191
+  - type: tile
+    entity: climate.volcano_hybrid
     name: "199"
-    show_icon: false
+    icon: mdi:thermometer
+    hide_state: true
+    vertical: false
     grid_options:
       columns: full
       rows: 1
@@ -60,13 +96,32 @@ cards:
       data:
         hvac_mode: heat
         temperature: 199
-  - type: button
+    icon_tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 199
+  - type: tile
+    entity: climate.volcano_hybrid
     name: "209"
-    show_icon: false
+    icon: mdi:thermometer-high
+    hide_state: true
+    vertical: false
     grid_options:
       columns: full
       rows: 1
     tap_action:
+      action: perform-action
+      perform_action: climate.set_temperature
+      target:
+        entity_id: climate.volcano_hybrid
+      data:
+        hvac_mode: heat
+        temperature: 209
+    icon_tap_action:
       action: perform-action
       perform_action: climate.set_temperature
       target:

@@ -19,6 +19,8 @@ The same ladder for whip use: instead of filling bags it holds each temperature 
 
     A standalone script with the same steps. Its values are script fields, so you can pick a ladder each time you run it, or pass them with `data:` from a dashboard button or an automation.
 
+    <!-- preset-picker: whip-sessions -->
+
     ```yaml
     alias: Volcano whip session
     description: >-
@@ -87,12 +89,6 @@ The same ladder for whip use: instead of filling bags it holds each temperature 
           entity_id: "{{ volcano_entity }}"
     ```
 
-## Sessions to try
-
-Copy the temperatures into the script's `temperatures` field and set `hold_minutes` to the hold time. The same list is on the [Presets](../presets.md#whip-sessions) page.
-
---8<-- "presets/whip-sessions.md"
-
-Times are hold time only; add a little for heating between rungs.
+Ready-made sessions for the `temperatures` and `hold_minutes` fields are on the [Presets](../presets.md#whip-sessions) page; the drop-down above the YAML fills one in for you.
 
 The script runs in `single` mode, so starting it again while it's running does nothing. If you stop it part-way, it doesn't clean up after itself: turn the fan and heater off yourself.
