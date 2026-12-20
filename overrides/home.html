@@ -29,7 +29,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ 'assets/landing.css' | url }}">
   <style>
     /* Only on this page: Material's own main column is replaced by the hero
        block below, which runs the full width of the window. */
@@ -42,7 +41,7 @@
 <header class="vl vl-top" data-md-component="header">
   <div class="wrap">
     <a class="brand" href="#top">
-      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16l-4-11H8z"/><path d="M10 9V5h4v4"/></svg></span>
+      <span class="brand-mark">{% include ".icons/material/volcano-outline.svg" %}</span>
       Storz &amp; Bickel <small>for Home Assistant</small>
     </a>
     <nav class="links" aria-label="Sections">

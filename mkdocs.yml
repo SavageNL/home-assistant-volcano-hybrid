@@ -31,20 +31,19 @@ theme:
     logo: material/volcano-outline
     repo: fontawesome/brands/github
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    # Dark first, like the landing page; the toggle offers the light scheme.
+    - scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
   features:
     - content.code.copy
     - content.tabs.link
@@ -77,6 +76,7 @@ watch:
 
 extra_css:
   - assets/site.css
+  - assets/landing.css
 
 extra_javascript:
   - javascripts/ha-demo.js

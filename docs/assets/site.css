@@ -46,15 +46,60 @@
   font-weight: 600;
 }
 
-/* The logo in the same orange tile as on the landing page. */
-.md-header__button.md-logo {
-  margin: 0.2rem 0.4rem;
-  padding: 0.3rem;
-  border-radius: 0.45rem;
-  background: linear-gradient(160deg, #ffb347, #e8540e);
-  color: #1a0d04;
+/* The header of the documentation pages (overrides/partials/header.html):
+   the landing page's own bar, with Material's palette toggle and search. */
+.md-header.vl-docs-top {
+  height: 64px;
+  background: rgba(11, 10, 9, 0.94);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid #27231f;
+  box-shadow: none;
+  color: #f1ece6;
 }
-
-.md-header__button.md-logo svg {
-  fill: currentColor;
+.vl-docs-top .md-header__inner {
+  max-width: 1160px;
+  height: 64px;
+  padding: 0 24px;
+  gap: 4px;
+}
+.vl-docs-top .vl {
+  background: none;
+  display: flex;
+  align-items: center;
+}
+.vl-docs-top .vl-docs-brand {
+  margin-right: auto;
+}
+.vl-docs-top .vl-docs-links {
+  margin-right: 16px;
+}
+/* Search takes the room of the section links on narrower screens. */
+@media screen and (max-width: 1240px) {
+  .vl-docs-top .vl-docs-links,
+  .vl-docs-top .brand small {
+    display: none;
+  }
+}
+[data-md-color-scheme="slate"] .md-typeset h1 {
+  color: #f1ece6;
+}
+.vl-docs-top .vl nav.links a.active::after {
+  bottom: -8px;
+}
+.vl-docs-top .vl-docs-gh .gh-link {
+  margin-right: 0;
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    top: 64px;
+  }
+}
+@media screen and (max-width: 76.234375em) {
+  .vl-docs-top .md-header__inner {
+    padding: 0 8px;
+  }
+}
+html {
+  scroll-padding-top: 72px;
 }

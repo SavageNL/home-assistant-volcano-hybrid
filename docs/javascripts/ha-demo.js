@@ -29,4 +29,37 @@
 
   // Follows the current Home Assistant release; there is no pinned version.
   import("https://demo.home-assistant.io/embed.js");
+
+  // The made-up device warms up and cools down: each second the current
+  // temperature moves toward the target while heating is on, and back toward
+  // room temperature when it is off, so a new setting visibly takes effect.
+  const ROOM = 21;
+  const tick = () => {
+    for (const provider of providers) {
+      const entities = provider.hass?.mockEntities ?? {};
+      for (const [id, entity] of Object.entries(entities)) {
+        if (!id.startsWith("climate.")) {
+          continue;
+        }
+        const attrs = entity.attributes;
+        const current = Number(attrs.current_temperature);
+        const target = Number(attrs.temperature);
+        if (!Number.isFinite(current) || !Number.isFinite(target)) {
+          continue;
+        }
+        const heating = entity.state !== "off";
+        const goal = heating ? target : ROOM;
+        const diff = goal - current;
+        // Heats quickly, easing in near the target; cools slowly.
+        const step =
+          diff > 0 ? Math.max(1, Math.round(diff * 0.2)) : Math.min(-1, Math.round(diff * 0.05));
+        const next = diff === 0 ? current : Math.abs(diff) <= Math.abs(step) ? goal : current + step;
+        const action = !heating ? "off" : next < target ? "heating" : "idle";
+        if (next !== current || action !== attrs.hvac_action) {
+          entity.update({ attributes: { current_temperature: next, hvac_action: action } });
+        }
+      }
+    }
+  };
+  setInterval(tick, 1000);
 })();
