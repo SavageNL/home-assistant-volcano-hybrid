@@ -83,7 +83,7 @@
     // The section whose top has passed just below the header is the active
     // one. Measured on scroll, so it follows a nav click straight away.
     const setActive = () => {
-      const line = 80;
+      const line = 120;
       let current = null;
       for (const section of links.keys()) {
         if (section.getBoundingClientRect().top <= line) {

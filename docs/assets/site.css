@@ -73,8 +73,10 @@
     top: 64px;
   }
 }
-html {
-  scroll-padding-top: 72px;
+/* Anchors on documentation pages land below the 64px header. (Not on html:
+   that would add to the landing sections' own scroll-margin.) */
+.md-typeset [id] {
+  scroll-margin-top: 80px;
 }
 
 /* Content blocks drawn like the landing page's panels: a dark card with a
