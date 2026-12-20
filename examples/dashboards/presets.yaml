@@ -6,7 +6,10 @@ cards:
     icon: mdi:thermometer
   - type: button
     name: "179"
-    icon: mdi:thermometer-low
+    show_icon: false
+    grid_options:
+      columns: full
+      rows: 1
     tap_action:
       action: perform-action
       perform_action: climate.set_temperature
@@ -17,7 +20,10 @@ cards:
         temperature: 179
   - type: button
     name: "185"
-    icon: mdi:thermometer
+    show_icon: false
+    grid_options:
+      columns: full
+      rows: 1
     tap_action:
       action: perform-action
       perform_action: climate.set_temperature
@@ -28,7 +34,10 @@ cards:
         temperature: 185
   - type: button
     name: "191"
-    icon: mdi:thermometer
+    show_icon: false
+    grid_options:
+      columns: full
+      rows: 1
     tap_action:
       action: perform-action
       perform_action: climate.set_temperature
@@ -39,7 +48,10 @@ cards:
         temperature: 191
   - type: button
     name: "199"
-    icon: mdi:thermometer
+    show_icon: false
+    grid_options:
+      columns: full
+      rows: 1
     tap_action:
       action: perform-action
       perform_action: climate.set_temperature
@@ -50,7 +62,10 @@ cards:
         temperature: 199
   - type: button
     name: "209"
-    icon: mdi:thermometer-high
+    show_icon: false
+    grid_options:
+      columns: full
+      rows: 1
     tap_action:
       action: perform-action
       perform_action: climate.set_temperature

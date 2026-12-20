@@ -87,6 +87,12 @@ The same ladder for whip use: instead of filling bags it holds each temperature 
           entity_id: "{{ volcano_entity }}"
     ```
 
-Ready-made sessions for the `temperatures` and `hold_minutes` fields are on the [Presets](../presets.md#whip-sessions) page.
+## Sessions to try
+
+Copy the temperatures into the script's `temperatures` field and set `hold_minutes` to the hold time. The same list is on the [Presets](../presets.md#whip-sessions) page.
+
+--8<-- "presets/whip-sessions.md"
+
+Times are hold time only; add a little for heating between rungs.
 
 The script runs in `single` mode, so starting it again while it's running does nothing. If you stop it part-way, it doesn't clean up after itself: turn the fan and heater off yourself.

@@ -156,3 +156,28 @@
 .md-typeset .tabbed-content {
   padding: 4px 20px 8px;
 }
+
+/* Copy buttons beside table values (javascripts/copy-values.js). */
+.md-typeset .copy-value {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 6px;
+  color: #a39b92;
+  cursor: pointer;
+}
+.md-typeset .copy-value:hover {
+  color: #ffb347;
+  background: #1d1a17;
+}
+.md-typeset .copy-value.copied {
+  color: #43c08a;
+}
+.md-typeset .copy-value svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}

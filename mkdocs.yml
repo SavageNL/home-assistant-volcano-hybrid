@@ -74,6 +74,7 @@ extra_css:
 
 extra_javascript:
   - javascripts/ha-demo.js
+  - javascripts/copy-values.js
 
 validation:
   omitted_files: warn

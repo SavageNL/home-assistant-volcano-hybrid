@@ -118,6 +118,10 @@ List the temperatures low to high: a rung the chamber is already above is treate
           entity_id: "{{ volcano_entity }}"
     ```
 
-Ready-made ladders for the `temperatures` field are on the [Presets](../presets.md#ladders) page.
+## Ladders to try
+
+Copy one into the script's `temperatures` field (all °C, low to high). The same list is on the [Presets](../presets.md#ladders) page.
+
+--8<-- "presets/ladders.md"
 
 The script runs in `single` mode, so starting it again while it's running does nothing. If you stop it part-way, it doesn't clean up after itself: turn the fan and heater off yourself.
