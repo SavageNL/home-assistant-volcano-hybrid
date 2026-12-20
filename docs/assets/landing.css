@@ -205,7 +205,7 @@
   color: var(--text-3);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-left: 2px;
+  margin-left: 6px;
 }
 .vl nav.links {
   display: flex;

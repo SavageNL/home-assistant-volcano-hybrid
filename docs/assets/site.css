@@ -70,6 +70,7 @@
 }
 .vl-docs-top .vl-docs-brand {
   margin-right: auto;
+  padding-right: 24px;
 }
 .vl-docs-top .vl-docs-links {
   margin-right: 16px;
@@ -102,4 +103,65 @@
 }
 html {
   scroll-padding-top: 72px;
+}
+
+/* Content blocks drawn like the landing page's panels: a dark card with a
+   hairline border and rounded corners, the orange accent on hover. */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li,
+[data-md-color-scheme="slate"] .md-typeset .grid > .card {
+  background: #151311;
+  border: 1px solid #27231f;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover,
+[data-md-color-scheme="slate"] .md-typeset .grid > .card:hover {
+  border-color: rgba(255, 138, 31, 0.45);
+  box-shadow: none;
+}
+.md-typeset .grid.cards > ul > li > p:first-child,
+.md-typeset .grid.cards > ul > li > p:first-child strong {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.md-typeset .grid.cards .twemoji,
+.md-typeset .grid.cards svg {
+  color: #ff8a1f;
+}
+[data-md-color-scheme="slate"] .md-typeset pre > code,
+[data-md-color-scheme="slate"] .md-typeset .highlight {
+  border-radius: 9px;
+}
+[data-md-color-scheme="slate"] .md-typeset .highlight {
+  border: 1px solid #27231f;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  background: #151311;
+  border: 1px solid #27231f;
+  border-left: 3px solid #ff8a1f;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.md-typeset .md-button {
+  border-radius: 9px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.md-typeset .md-button--primary {
+  background: linear-gradient(160deg, #ffb347, #e8540e);
+  border: 0;
+  color: #1a0d04;
+}
+/* The sidebar repeats the site name the header already shows. */
+.md-nav--primary > .md-nav__title {
+  display: none;
+}
+[data-md-color-scheme="slate"] .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active {
+  color: #ffb347;
+}
+[data-md-color-scheme="slate"] .md-nav__item--section > .md-nav__link {
+  font: 500 11px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff8a1f;
 }
