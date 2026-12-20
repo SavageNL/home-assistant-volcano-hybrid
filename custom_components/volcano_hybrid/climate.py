@@ -23,6 +23,15 @@ from .volcano_ble import VolcanoSensor
 
 PARALLEL_UPDATES = 0
 
+# Home Assistant 2026.12 renamed the climate temperature attributes to native_*
+# (native_temperature_unit, native_current_temperature, ...) and warns about the
+# old names, which stop working in 2027.11. Older releases, back to the minimum
+# this integration supports, only know the old names, so write whichever the
+# running Home Assistant reads.
+_ATTR_PREFIX = (
+    "_attr_native_" if hasattr(ClimateEntity, "native_temperature_unit") else "_attr_"
+)
+
 SENSOR_DESCRIPTIONS: dict[str, ClimateEntityDescription] = {
     VolcanoSensor.VOLCANO: ClimateEntityDescription(
         key=VolcanoSensor.VOLCANO,
@@ -45,13 +54,13 @@ async def async_setup_entry(
 class VolcanoHybridClimate(VolcanoHybridEntity, ClimateEntity):
     """Representation of a Volcano Hybrid climate."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
     _attr_target_temperature_step = 1
 
     def __init__(self, coordinator: VolcanoHybridCoordinator, key: str) -> None:
         """Initialize the climate."""
         super().__init__(coordinator, SENSOR_DESCRIPTIONS[key])
+        setattr(self, _ATTR_PREFIX + "temperature_unit", UnitOfTemperature.CELSIUS)
         data = coordinator.data
         self._attr_min_temp = data.MIN_DISPLAY_TEMP
         self._attr_max_temp = data.MAX_TEMP
@@ -74,8 +83,8 @@ class VolcanoHybridClimate(VolcanoHybridEntity, ClimateEntity):
     def _update_attrs(self) -> None:
         """Reflect the coordinator data on the entity attributes."""
         data = self.coordinator.data
-        self._attr_current_temperature = data.current_temp
-        self._attr_target_temperature = data.set_temp_state
+        setattr(self, _ATTR_PREFIX + "current_temperature", data.current_temp)
+        setattr(self, _ATTR_PREFIX + "target_temperature", data.set_temp_state)
         self._attr_assumed_state = data.is_assumed
 
         # None means "not read from the device yet", which is reported as

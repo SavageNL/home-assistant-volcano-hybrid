@@ -119,13 +119,8 @@ class VolcanoHybridCoordinator(DataUpdateCoordinator[DeviceData]):
             always_update=True,
         )
 
-        self.device_info = DeviceInfo(
-            identifiers={(DOMAIN, address)},
-            name=model,
-            manufacturer="Storz & Bickel",
-            model=model,
-            connections={(CONNECTION_BLUETOOTH, address)},
-        )
+        self._identifier = (DOMAIN, address)
+        self.device_info = self._build_device_info(model)
         self._device: StorzBickelDevice = create_device(
             family, self.async_update_listeners, self.update_device
         )
@@ -289,6 +284,16 @@ class VolcanoHybridCoordinator(DataUpdateCoordinator[DeviceData]):
         self.last_update_success = connected
         super().async_update_listeners()
 
+    def _build_device_info(self, model: str) -> DeviceInfo:
+        """Describe the device, under the model name it is known by now."""
+        return DeviceInfo(
+            identifiers={self._identifier},
+            name=FAMILY_MODEL_NAME[self.family],
+            manufacturer="Storz & Bickel",
+            model=model,
+            connections={(CONNECTION_BLUETOOTH, self._identifier[1])},
+        )
+
     def update_device(self) -> None:
         """Update the device registry with the latest data."""
         # The device names its own model, so use that once it has been read.
@@ -297,10 +302,24 @@ class VolcanoHybridCoordinator(DataUpdateCoordinator[DeviceData]):
         # untouched, since they are what the device is keyed by and every
         # entity's unique id is derived from the address alongside them.
         model = self.data.model_name
-        self.device_info["model"] = model
+        # Rebuilt rather than changed in place: Home Assistant 2026.12 made
+        # DeviceInfo a dataclass and deprecates item access on it, while older
+        # releases only have the TypedDict, and the constructor suits both.
+        self.device_info = self._build_device_info(model)
 
+        # Looked up through the config entry: async_get_device is deprecated
+        # from 2026.12, and its replacement does not exist in older releases.
         dev_reg = dr.async_get(self.hass)
-        device = dev_reg.async_get_device(self.device_info.get("identifiers"))
+        device = next(
+            (
+                device
+                for device in dr.async_entries_for_config_entry(
+                    dev_reg, self.config_entry.entry_id
+                )
+                if self._identifier in device.identifiers
+            ),
+            None,
+        )
         if not device:
             return
 
