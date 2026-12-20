@@ -1,4 +1,4 @@
-site_name: Volcano Hybrid for Home Assistant
+site_name: Storz & Bickel for Home Assistant
 site_description: Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth, with live dashboards and session blueprints
 site_url: https://savagenl.github.io/home-assistant-volcano-hybrid/
 repo_url: https://github.com/SavageNL/home-assistant-volcano-hybrid

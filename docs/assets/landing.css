@@ -306,6 +306,31 @@
   max-width: 560px;
   margin: 0 0 34px;
 }
+.vl .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -12px 0 32px;
+}
+.vl .chip {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--raised);
+  border: 1px dashed var(--line-2);
+  color: var(--text-soft);
+}
+.vl .chip.ok {
+  background: rgba(67, 192, 138, 0.1);
+  border: 1px solid rgba(67, 192, 138, 0.3);
+  color: var(--ok-text);
+}
+.vl a.chip:hover {
+  border-color: var(--accent-border);
+  color: var(--text-1);
+  text-decoration: none;
+}
 .vl .ver-line {
   margin-top: 14px;
   min-height: 1.4em;
@@ -367,11 +392,11 @@
 .vl .led-air {
   animation: vl-air 10s steps(1) infinite;
 }
+/* Fills while the pump runs, then empties again as it is used. */
 @keyframes vl-bag {
-  0%, 38% { transform: scale(0.22, 0.08); opacity: 0.5; }
-  80% { transform: scale(1, 1); opacity: 1; }
-  92% { transform: scale(1, 1); opacity: 1; }
-  100% { transform: scale(0.22, 0.08); opacity: 0; }
+  0%, 38% { transform: scale(0.3, 0.12); }
+  70%, 80% { transform: scale(1, 1); }
+  97%, 100% { transform: scale(0.3, 0.12); }
 }
 @keyframes vl-vapour {
   0%, 40% { opacity: 0; }
@@ -436,12 +461,12 @@
   font-size: 13px;
 }
 .vl .tile-climate {
-  left: -8%;
-  top: 56%;
+  right: -4%;
+  top: 30%;
 }
 .vl .tile-ready {
-  right: -6%;
-  top: 8%;
+  right: -4%;
+  top: 10%;
   animation: vl-ready 10s ease-in-out infinite;
 }
 .vl .tile-ready .ic {
@@ -454,8 +479,8 @@
   100% { opacity: 0; transform: translateY(-4px); }
 }
 @media (max-width: 920px) {
-  .vl .tile-climate { left: -4%; }
-  .vl .tile-ready { right: -4%; }
+  .vl .tile-climate { right: 0; }
+  .vl .tile-ready { right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vl .bag,

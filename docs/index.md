@@ -1,6 +1,6 @@
 ---
 template: home.html
-title: Volcano Hybrid for Home Assistant
+title: Storz & Bickel for Home Assistant
 hide:
   - navigation
   - toc

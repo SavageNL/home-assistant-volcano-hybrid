@@ -28,7 +28,7 @@
         state = `Heating · ${temp} °C`;
       } else if (t < 0.4) {
         state = `Ready · ${target} °C`;
-      } else if (t < 0.92) {
+      } else if (t < 0.8) {
         state = `Pump on · ${target} °C`;
       } else {
         state = `Heat · ${target} °C`;

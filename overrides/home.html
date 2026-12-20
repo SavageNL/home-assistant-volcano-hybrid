@@ -15,15 +15,16 @@
 {%- endmacro %}
 
 {% set repo = "https://github.com/SavageNL/home-assistant-volcano-hybrid" %}
+{% set marketplace = "https://my.home-assistant.io/redirect/marketplace_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration" %}
 {% set hacs = "https://my.home-assistant.io/redirect/hacs_repository/?owner=SavageNL&repository=home-assistant-volcano-hybrid&category=integration" %}
 
 {% block htmltitle %}
-  <title>Volcano Hybrid for Home Assistant — your vaporizer on your dashboard</title>
+  <title>Storz &amp; Bickel for Home Assistant — your vaporizer on your dashboard</title>
 {% endblock %}
 
 {% block extrahead %}
-  <meta property="og:title" content="Volcano Hybrid for Home Assistant">
-  <meta property="og:description" content="Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth. Live dashboards, one-click session blueprints, no cloud.">
+  <meta property="og:title" content="Storz &amp; Bickel for Home Assistant">
+  <meta property="og:description" content="Control a Storz & Bickel Volcano Hybrid, Crafty, Venty or Veazy from Home Assistant over local Bluetooth. Live dashboards, one-click install from the Marketplace, no cloud.">
   <meta name="theme-color" content="#0B0A09">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,8 +42,8 @@
 <header class="vl vl-top" data-md-component="header">
   <div class="wrap">
     <a class="brand" href="#top">
-      <span class="brand-mark">{{ icon("material/volcano-outline") }}</span>
-      Volcano Hybrid <small>for Home Assistant</small>
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16l-4-11H8z"/><path d="M10 9V5h4v4"/></svg></span>
+      Storz &amp; Bickel <small>for Home Assistant</small>
     </a>
     <nav class="links" aria-label="Sections">
       <a href="#demo">Live demo</a>
@@ -69,73 +70,92 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Free &amp; open source · HACS · Local Bluetooth</span>
-        <h1>Your Volcano, <em>on your dashboard.</em></h1>
-        <p class="lead">Set the temperature from your phone, fill a bag on a schedule and get a ping the moment it is ready. A Home Assistant integration for the Storz &amp; Bickel Volcano Hybrid, with the Crafty, Venty and Veazy along for the ride.</p>
+        <span class="eyebrow">Free &amp; open source · One-click install · Local Bluetooth</span>
+        <h1>Your vaporizer, <em>on your dashboard.</em></h1>
+        <p class="lead">Set the temperature from your phone, fill a bag on a schedule and get a ping the moment it is ready. A Home Assistant integration for Storz &amp; Bickel's Volcano Hybrid, Crafty, Venty and Veazy.</p>
+        <ul class="chips" aria-label="Supported devices">
+          <li class="chip ok" title="Tested on hardware">Volcano Hybrid ✓</li>
+          <li class="chip ok" title="Tested on hardware">Crafty+ ✓</li>
+          <li><a class="chip ask" href="{{ repo }}/issues" title="Not tested on hardware yet. Own one? Tell us how it works.">Crafty ?</a></li>
+          <li><a class="chip ask" href="{{ repo }}/issues" title="Not tested on hardware yet. Own one? Tell us how it works.">Venty ?</a></li>
+          <li><a class="chip ask" href="{{ repo }}/issues" title="Not tested on hardware yet. Own one? Tell us how it works.">Veazy ?</a></li>
+        </ul>
         <div class="cta">
           <a class="btn btn-primary" href="#demo">{{ icon("material/gesture-tap") }} Try the live dashboard</a>
-          <a class="btn btn-ghost" href="#install">{{ icon("material/download") }} Install with HACS</a>
+          <a class="btn btn-ghost" href="{{ marketplace }}">{{ icon("material/download") }} Open in the Marketplace</a>
         </div>
         <div class="ver-line" id="vl-version"></div>
       </div>
 
       <div class="device" aria-hidden="true">
-        <svg viewBox="0 0 400 480">
-          <defs>
-            <linearGradient id="vl-body" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#3a3430"/><stop offset=".45" stop-color="#211d1a"/><stop offset="1" stop-color="#141210"/>
-            </linearGradient>
-            <linearGradient id="vl-sheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="vl-metal" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#5a524b"/><stop offset=".4" stop-color="#b9b0a6"/><stop offset=".6" stop-color="#8a8178"/><stop offset="1" stop-color="#3d3732"/>
-            </linearGradient>
-            <radialGradient id="vl-heat" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stop-color="#ff8a1f" stop-opacity=".75"/><stop offset=".5" stop-color="#e8540e" stop-opacity=".25"/><stop offset="1" stop-color="#e8540e" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="vl-bagfill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#ffb347" stop-opacity=".1"/>
-            </linearGradient>
-            <clipPath id="vl-bagclip">
-              <path d="M200,252 C146,246 114,198 114,138 C114,70 156,26 200,26 C244,26 286,70 286,138 C286,198 254,246 200,252 Z"/>
-            </clipPath>
-          </defs>
-
-          <!-- Heat glow behind the filling chamber -->
-          <ellipse class="heat-glow" cx="200" cy="282" rx="150" ry="70" fill="url(#vl-heat)"/>
-
-          <!-- The bag, filling while the pump runs -->
-          <g class="bag">
-            <path d="M200,252 C146,246 114,198 114,138 C114,70 156,26 200,26 C244,26 286,70 286,138 C286,198 254,246 200,252 Z" fill="url(#vl-bagfill)" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>
-            <path d="M150,96 C158,70 176,54 196,48" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+        <svg viewBox="0 0 640 560">
+        <defs>
+          <linearGradient id="vl-shell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1b1e"/><stop offset=".3" stop-color="#3b3d42"/><stop offset=".55" stop-color="#2a2b2f"/><stop offset="1" stop-color="#141517"/></linearGradient>
+          <linearGradient id="vl-base" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121315"/><stop offset=".35" stop-color="#2a2b2f"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>
+          <linearGradient id="vl-grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1d20"/><stop offset=".4" stop-color="#36383d"/><stop offset="1" stop-color="#18191b"/></linearGradient>
+          <linearGradient id="vl-bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#ffb347" stop-opacity=".12"/></linearGradient>
+        </defs>
+          <ellipse cx="320" cy="548" rx="310" ry="12" fill="#000" opacity=".55"/>
+          <g transform="translate(14,262) scale(.92)"><g>
+          <path class="bag" d="M160,-40 C130,-44 120,-64 120,-98 L120,-180 C120,-208 138,-224 160,-224 C182,-224 200,-208 200,-180 L200,-98 C200,-64 190,-44 160,-40 Z" fill="url(#vl-bag)" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+          <rect x="150" y="-46" width="20" height="12" rx="3" fill="#ececec"/>
+          <rect x="138" y="-36" width="44" height="40" rx="6" fill="url(#vl-grip)"/>
+          <path d="M142,-28H178M142,-22H178M142,-16H178M142,-10H178M142,-4H178" stroke="#000" stroke-width="1.2"/>
+          <rect x="62" y="290" width="22" height="10" rx="3" fill="#0b0b0c"/>
+          <rect x="236" y="290" width="22" height="10" rx="3" fill="#0b0b0c"/>
+          <path d="M16,212 L304,212 L300,286 Q160,296 20,286 Z" fill="url(#vl-base)"/>
+          <rect x="6" y="202" width="308" height="12" rx="4" fill="#26272b" stroke="#3c3e43" stroke-width="1"/>
+          <path d="M126,24 L194,24 L312,204 L8,204 Z" fill="url(#vl-shell)"/>
+          <path d="M126,24 L194,24 L312,204" fill="none" stroke="#55585e" stroke-opacity=".5"/>
+          <rect x="124" y="2" width="72" height="26" rx="4" fill="#202124"/>
+          <ellipse cx="160" cy="3" rx="36" ry="4" fill="#33353a"/>
+          <path d="M160,60 C151,60 146,65 141,73 L82,168 C75,180 81,190 95,190 L225,190 C239,190 245,180 238,168 L179,73 C174,65 169,60 160,60 Z" fill="#0a0a0b" stroke="#34363b"/>
+          <rect x="124" y="104" width="72" height="44" rx="3" fill="#1c1d20"/>
+          <text id="vl-display" x="168" y="122" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="500" fill="#ff8a1f">185°</text>
+          <text x="168" y="142" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="500" fill="#f1ece6">185°</text>
+          <circle cx="132" cy="134" r="3" fill="none" stroke="#5aa9ff" stroke-width="1.2"/>
+          <g fill="none" stroke="#c9ccd1" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M100,148 L112,128 L124,148 Z"/><path d="M107,142h10"/>
+            <path d="M196,148 L208,128 L220,148 Z"/><path d="M203,142h10M208,137v10"/>
+            <rect x="98" y="156" width="28" height="11" rx="5.5"/>
+            <rect x="194" y="156" width="28" height="11" rx="5.5"/>
           </g>
-          <g clip-path="url(#vl-bagclip)">
-            <g class="vapour" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round">
-              <path d="M184,240 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
-              <path d="M202,244 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
-              <path d="M220,240 c-10,-14 10,-22 0,-36 c-10,-14 10,-22 0,-36"/>
-            </g>
-          </g>
-
-          <!-- Filling chamber and valve -->
-          <rect x="190" y="244" width="20" height="16" rx="3" fill="url(#vl-metal)"/>
-          <rect x="168" y="258" width="64" height="30" rx="7" fill="url(#vl-metal)" stroke="#0b0a09" stroke-width="1.5"/>
-          <rect x="168" y="270" width="64" height="4" fill="#0b0a09" opacity=".35"/>
-
-          <!-- Body -->
-          <ellipse cx="200" cy="292" rx="86" ry="12" fill="#2e2925" stroke="#463f39"/>
-          <path d="M114,292 C110,330 82,384 54,430 L346,430 C318,384 290,330 286,292 C268,302 132,302 114,292 Z" fill="url(#vl-body)" stroke="#3a3430"/>
-          <path d="M114,292 C110,330 82,384 54,430 L346,430 C318,384 290,330 286,292 C268,302 132,302 114,292 Z" fill="url(#vl-sheen)"/>
-          <rect x="40" y="428" width="320" height="22" rx="10" fill="#141210" stroke="#2e2925"/>
-          <rect x="70" y="448" width="260" height="6" rx="3" fill="#000" opacity=".5"/>
-
-          <!-- Display -->
-          <rect x="140" y="344" width="120" height="58" rx="10" fill="#070605" stroke="#3a3430"/>
-          <circle class="led-heat" cx="158" cy="373" r="5" fill="#ff8a1f" style="filter:drop-shadow(0 0 5px #ff8a1f)"/>
-          <circle class="led-air" cx="242" cy="373" r="5" fill="#8fd0ff" style="filter:drop-shadow(0 0 5px #8fd0ff)"/>
-          <text id="vl-display" x="200" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="26" font-weight="500" fill="#ffb347" style="filter:drop-shadow(0 0 6px rgba(255,138,31,.6))">185°</text>
-          <text x="200" y="396" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="2" fill="#6b645d">SET 185</text>
+        </g></g>
+          <g transform="translate(340,266)"><g>
+          <rect x="0" y="4" width="90" height="276" rx="12" fill="url(#vl-grip)"/>
+          <rect x="18" y="0" width="54" height="12" rx="4" fill="#141517"/>
+          <path d="M4,16H86M4,22H86M4,28H86M4,34H86M4,40H86M4,46H86M4,52H86M4,58H86" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M2,64H88" stroke="#0a0b0c" stroke-width="3"/>
+          <path d="M4,72H86M4,78H86M4,84H86M4,90H86M4,96H86M4,102H86M4,108H86" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="88" y="20" width="3" height="8" fill="#f07a22"/>
+          <rect x="22" y="166" width="46" height="30" rx="2" fill="#0b0f0b"/>
+          <text x="45" y="183" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#3ddc61">185°</text>
+          <rect x="27" y="188" width="28" height="4" fill="#3ddc61"/>
+          <path d="M37,222 L45,210 L53,222 Q45,226 37,222 Z" fill="#f07a22"/>
+          <path d="M37,234 Q45,230 53,234 L45,246 Z" fill="#f07a22"/>
+        </g></g>
+          <g transform="translate(446,332)"><g>
+          <rect x="52" y="0" width="50" height="14" rx="3" fill="#17181a"/>
+          <rect x="0" y="8" width="110" height="206" rx="10" fill="url(#vl-grip)"/>
+          <rect x="3" y="10" width="104" height="30" rx="8" fill="#202124"/>
+          <path d="M8,16H102M8,22H102M8,28H102M8,34H102" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M74,44 V158" stroke="#0d0e10" stroke-width="2"/>
+          <path d="M6,46H70M6,52H70M6,58H70M6,64H70M6,70H70M6,76H70M6,82H70M6,88H70M6,94H70M6,100H70M6,106H70M6,112H70M6,118H70M6,124H70M6,130H70M6,136H70M6,142H70M6,148H70M6,154H70" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M78,46H104M78,52H104M78,58H104M78,64H104" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="0" y="160" width="110" height="54" rx="9" fill="#2b2c30"/>
+          <rect x="12" y="180" width="28" height="9" rx="4.5" fill="#5cf07a" style="filter:drop-shadow(0 0 5px #5cf07a)"/>
+          <rect x="-2" y="178" width="4" height="12" rx="2" fill="#f07a22"/>
+          <rect x="108" y="178" width="4" height="12" rx="2" fill="#e0402a"/>
+        </g></g>
+          <g transform="translate(568,306)"><g>
+          <rect x="0" y="4" width="70" height="236" rx="11" fill="url(#vl-grip)"/>
+          <rect x="14" y="0" width="42" height="11" rx="4" fill="#141517"/>
+          <path d="M4,14H66M4,20H66M4,26H66M4,32H66M4,38H66M4,44H66M4,50H66" stroke="#0d0e10" stroke-width="2.4"/>
+          <path d="M2,60H68" stroke="#0a0b0c" stroke-width="3"/>
+          <path d="M4,68H66M4,74H66M4,80H66M4,86H66M4,92H66M4,98H66" stroke="#0d0e10" stroke-width="2.4"/>
+          <rect x="0" y="108" width="70" height="132" rx="10" fill="#2a2b2e"/>
+          <circle cx="35" cy="128" r="2.5" fill="#5aa9ff"/>
+        </g></g>
         </svg>
 
         <div class="float-tile tile-climate">
@@ -206,20 +226,20 @@
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">What you get</span>
-        <h2>Everything the Volcano knows, as entities.</h2>
-        <p>The integration speaks the device's own Bluetooth protocol, so what the front panel shows, Home Assistant shows. And what you can press, an automation can press.</p>
+        <h2>Everything your device knows, as entities.</h2>
+        <p>The integration speaks each device's own Bluetooth protocol, so what the device shows, Home Assistant shows. And what you can press, an automation can press.</p>
       </div>
 
       <div class="feature-hero">
         <div>
           <span class="tag">climate.volcano_hybrid</span>
-          <h3>One climate entity for the whole device.</h3>
-          <p>The heater, the pump and the target temperature behave like any thermostat in Home Assistant, so every card, voice assistant and automation already knows how to use it.</p>
+          <h3>One climate entity per device.</h3>
+          <p>The heater and the target temperature (and on the Volcano, the pump) behave like any thermostat in Home Assistant, so every card, voice assistant and automation already knows how to use them.</p>
           <ul class="checks">
-            <li>Set the target to the degree, from 40 to 230 °C</li>
-            <li>Heater and pump as the climate's mode and fan</li>
+            <li>Set the target to the degree</li>
+            <li>Heater as the mode, the Volcano's pump as the fan</li>
             <li>Shows <em>Heating</em> while it works and <em>Heat</em> once it holds</li>
-            <li>Updates instantly: the device pushes, nothing polls</li>
+            <li>Live updates, straight over Bluetooth</li>
           </ul>
         </div>
         <ul class="entity-list" aria-label="Example entities">
@@ -236,17 +256,17 @@
         <div class="card">
           <span class="ic">{{ icon("material/bell-ring-outline") }}</span>
           <h3>A Ready you can trust</h3>
-          <p>The same signal that makes the Volcano vibrate. Wait on it in a script, or send it to your phone.</p>
+          <p>The same signal that makes the device vibrate. Wait on it in a script, or send it to your phone.</p>
         </div>
         <div class="card">
           <span class="ic">{{ icon("material/tune-variant") }}</span>
           <h3>Every setting</h3>
-          <p>Auto-off time, LED brightness, vibration, °C or °F, display when cooling. No app needed.</p>
+          <p>Auto-off time, brightness, vibration, boost temperatures, °C or °F. No app needed.</p>
         </div>
         <div class="card">
           <span class="ic">{{ icon("material/alert-circle-outline") }}</span>
-          <h3>Faults, decoded</h3>
-          <p>The error history in plain words, plus the raw status registers when you want to dig in.</p>
+          <h3>Battery and faults</h3>
+          <p>Battery and charging on the portables, and the Volcano's error history in plain words.</p>
         </div>
         <div class="card">
           <span class="ic">{{ icon("material/bluetooth-connect") }}</span>
@@ -273,7 +293,7 @@
       <div class="section-head">
         <span class="eyebrow">Sessions</span>
         <h2>Ready-made sessions. <em>One click</em> to import.</h2>
-        <p>Scripts and automations ship as blueprints: press the import button, pick your Volcano, fill in the temperatures. Prefer YAML? Every one comes as plain YAML too.</p>
+        <p>Scripts and automations ship as blueprints: press the import button, pick your device, fill in the temperatures. Prefer YAML? Every one comes as plain YAML too. The bag and whip sessions are made for the Volcano Hybrid.</p>
       </div>
       <div class="split">
         <ul class="recipe-list">
@@ -337,8 +357,8 @@
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Devices</span>
-        <h2>Built for the Volcano. Ready for the rest.</h2>
-        <p>The Volcano Hybrid is where this started and what it is tested on every day. The portables share most of the code and are decoded from the vendor's own app.</p>
+        <h2>Four devices, one integration.</h2>
+        <p>It started on the Volcano Hybrid, which it is tested on every day. The portables are decoded from the vendor's own app, and become tested as owners confirm them.</p>
       </div>
       <div class="device-grid">
         <div class="dev main">
@@ -379,13 +399,13 @@
       </div>
       <div class="steps">
         <div class="step">
-          <h3>Add it with HACS</h3>
-          <p>One click opens the repository in your HACS. Download it and restart Home Assistant.</p>
-          <a class="btn btn-primary btn-sm" href="{{ hacs }}">{{ icon("material/home-assistant") }} Open in HACS</a>
+          <h3>Get it from the Marketplace</h3>
+          <p>One click opens it in Settings › Marketplace. Install it and restart Home Assistant.</p>
+          <a class="btn btn-primary btn-sm" href="{{ marketplace }}">{{ icon("material/home-assistant") }} Open in the Marketplace</a>
         </div>
         <div class="step">
           <h3>Switch the device on</h3>
-          <p>It shows up under discovered devices on its own. Add it, and <code>climate.volcano_hybrid</code> is yours.</p>
+          <p>It shows up under discovered devices on its own. Add it, and its climate entity is yours.</p>
           <a class="btn btn-ghost btn-sm" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=volcano_hybrid">{{ icon("material/link-variant") }} Add integration</a>
         </div>
         <div class="step">
@@ -394,13 +414,13 @@
           <a class="btn btn-ghost btn-sm" href="{{ 'dashboards/' | url }}">{{ icon("material/view-dashboard-outline") }} Dashboards</a>
         </div>
       </div>
-      <p class="install-note">No HACS? Download <code>volcano_hybrid.zip</code> from the <a href="{{ repo }}/releases/latest">latest release</a> and unpack it into <code>config/custom_components/volcano_hybrid</code>.</p>
+      <p class="install-note">On Home Assistant 2026.10 or older? <a href="{{ hacs }}">Open it in HACS</a> instead. Or download <code>volcano_hybrid.zip</code> from the <a href="{{ repo }}/releases/latest">latest release</a> and unpack it into <code>config/custom_components/volcano_hybrid</code>.</p>
 
       <div class="callout">
         {{ icon("material/alert-outline") }}
         <div>
           <b>Don't leave it unattended.</b>
-          <p>Bluetooth can drop. Temperature and off commands are retried until the device confirms them, on commands never are, and nothing switches the heater on by surprise. Still: stay with your Volcano while it heats.</p>
+          <p>Bluetooth can drop. Temperature and off commands are retried until the device confirms them, on commands never are, and nothing switches the heater on by surprise. Still: stay with your device while it heats.</p>
         </div>
       </div>
     </div>
@@ -447,7 +467,7 @@
         </details>
         <details>
           <summary>Can I still use the official app?</summary>
-          <p>Yes, just not at the same moment: a Volcano accepts one Bluetooth connection. Turn the <em>Auto connect</em> switch off and Home Assistant lets go; commands you send from Home Assistant still connect on demand.</p>
+          <p>Yes, just not at the same moment: the devices accept one Bluetooth connection at a time. Turn the <em>Auto connect</em> switch off and Home Assistant lets go; commands you send from Home Assistant still connect on demand.</p>
         </details>
         <details>
           <summary>Why does my Crafty or Venty show as unavailable?</summary>
