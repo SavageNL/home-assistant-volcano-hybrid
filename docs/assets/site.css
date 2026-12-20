@@ -139,3 +139,20 @@
   text-transform: uppercase;
   color: #ff8a1f;
 }
+
+/* Blueprint / YAML tabs: one outlined panel, so the text under a tab reads
+   as part of that choice rather than as the page's own copy. */
+.md-typeset .tabbed-set {
+  border: 1px solid #27231f;
+  border-radius: 12px;
+  background: #100e0d;
+  overflow: hidden;
+}
+.md-typeset .tabbed-labels {
+  background: #151311;
+  box-shadow: inset 0 -1px 0 #27231f;
+  padding: 0 8px;
+}
+.md-typeset .tabbed-content {
+  padding: 4px 20px 8px;
+}
