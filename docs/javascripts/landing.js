@@ -70,7 +70,10 @@
 
   // Underline the header link of the section in view.
   const links = new Map();
-  for (const link of document.querySelectorAll('.vl nav.links a[href^="#"]')) {
+  for (const link of document.querySelectorAll(".vl nav.links a")) {
+    if (!link.getAttribute("href").startsWith("#")) {
+      continue;
+    }
     const section = document.getElementById(link.getAttribute("href").slice(1));
     if (section) {
       links.set(section, link);

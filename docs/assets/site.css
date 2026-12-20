@@ -1,7 +1,7 @@
 /* The look of the documentation pages, matched to the landing page
    (assets/landing.css): a dark header, an orange accent and Space Grotesk
    headings. Material's `primary: custom` and `accent: custom` read these. */
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 :root {
   --md-primary-fg-color: #151311;
@@ -46,88 +46,31 @@
   font-weight: 600;
 }
 
-/* The header of the documentation pages (overrides/partials/header.html):
-   the landing page's own bar, with Material's palette toggle and search. */
-.md-header.vl-docs-top {
-  height: 64px;
-  background: rgba(11, 10, 9, 0.94);
-  backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid #27231f;
-  box-shadow: none;
-  color: #f1ece6;
+/* The header is the landing page's own (overrides/partials/header.html,
+   styled in landing.css). Below Material's sidebar breakpoint the page list
+   folds into a drawer, opened by the menu button only these pages have. */
+.vl-top .vl-drawer {
+  display: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  margin-right: -12px;
+  color: #a39b92;
+  cursor: pointer;
 }
-.vl-docs-top .md-header__inner {
-  max-width: 1160px;
-  height: 64px;
-  padding: 0 24px;
-  gap: 4px;
+.vl-top .vl-drawer svg {
+  width: 24px;
+  height: 24px;
 }
-.vl-docs-top .vl {
-  background: none;
-  display: flex;
-  align-items: center;
-}
-.vl-docs-top .vl-docs-brand {
-  margin-right: auto;
-  padding-right: 24px;
-}
-.vl-docs-top .vl-docs-links {
-  margin-right: 16px;
-}
-/* Search takes the room of the section links on narrower screens. */
-@media screen and (max-width: 1240px) {
-  .vl-docs-top .vl-docs-links,
-  .vl-docs-top .brand small {
-    display: none;
-  }
-}
-[data-md-color-scheme="slate"] .md-typeset h1 {
-  color: #f1ece6;
-}
-.vl-docs-top .vl nav.links a.active::after {
-  bottom: -8px;
-}
-.vl-docs-top .vl-docs-gh {
-  gap: 18px;
-  margin-left: 8px;
-}
-.vl-docs-top .vl-docs-gh .gh-link {
-  margin-right: -6px;
-}
-.vl-docs-top .vl-docs-gh .btn {
-  color: #1a0d04;
-}
-/* Search is an icon like the palette toggle, as on the landing page's bar;
-   on wide screens it opens as a field over the right end of the bar. */
-@media screen and (min-width: 60em) {
-  .vl-docs-top label.md-header__button[for="__search"] {
-    display: inline-block;
-  }
-  .vl-docs-top .md-search {
-    display: none;
-  }
-  [data-md-toggle="search"]:checked ~ .md-header .md-search {
-    display: block;
-    position: absolute;
-    top: 8px;
-    right: 24px;
-    z-index: 2;
-  }
-}
-@media screen and (max-width: 640px) {
-  .vl-docs-top .vl-docs-gh .btn {
-    display: none;
+@media screen and (max-width: 76.234375em) {
+  .vl-top .vl-drawer {
+    display: grid;
   }
 }
 @media screen and (min-width: 76.25em) {
   .md-sidebar {
     top: 64px;
-  }
-}
-@media screen and (max-width: 76.234375em) {
-  .vl-docs-top .md-header__inner {
-    padding: 0 8px;
   }
 }
 html {

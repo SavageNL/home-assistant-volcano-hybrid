@@ -1,50 +1,31 @@
 {#-
-  The header of every documentation page, drawn like the landing page's own
-  (overrides/home.html) so the site reads as one: the same brand, the same
-  section links back into the landing page, and Material's own palette toggle
-  and search kept on the right. The brand and links sit under `.vl` spans so
-  docs/assets/landing.css styles them; the rest is plain Material.
+  The one header of the whole site: the landing page (overrides/home.html)
+  includes this same file, so the bar is identical everywhere. On the landing
+  page the links scroll to its sections; on a documentation page they lead
+  back to them, and Examples is marked as the current place. The only extra
+  on a documentation page is the menu button, shown on narrow screens where
+  Material folds the page list into a drawer.
 -#}
-{% set home = (nav.homepage.url | url).rstrip("/") ~ "/" %}
-<header class="md-header vl-docs-top" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
-    <label class="md-header__button md-icon" for="__drawer">
-      {% include ".icons/material/menu.svg" %}
-    </label>
-    <span class="vl vl-docs-brand">
-      <a class="brand" href="{{ home }}">
-        <span class="brand-mark">{% include ".icons/material/volcano-outline.svg" %}</span>
-        <span class="brand-text">Storz &amp; Bickel <small>for Home Assistant</small></span>
-      </a>
-    </span>
-    <span class="vl vl-docs-links">
-      <nav class="links" aria-label="Sections">
-        <a href="{{ home }}#demo">Live demo</a>
-        <a href="{{ home }}#features">Features</a>
-        <a href="{{ home }}#sessions">Sessions</a>
-        <a href="{{ home }}#devices">Devices</a>
-        <a href="{{ home }}#faq">FAQ</a>
-        <a class="active" href="{{ 'dashboards/' | url }}">Examples</a>
-      </nav>
-    </span>
-    {% if config.theme.palette and not config.theme.palette is mapping %}
-      {% include "partials/palette.html" %}
+{% set on_home = page and page.is_homepage %}
+{% set home = "" if on_home else (nav.homepage.url | url).rstrip("/") ~ "/" %}
+<header class="vl vl-top" data-md-component="header">
+  <div class="wrap">
+    {% if not on_home %}
+      <label class="vl-drawer" for="__drawer" aria-label="Pages">{% include ".icons/material/menu.svg" %}</label>
     {% endif %}
-    {% if not config.theme.palette is mapping %}
-      {% include "partials/javascripts/palette.html" %}
-    {% endif %}
-    {% if "material/search" in config.plugins %}
-      {% set search = config.plugins["material/search"] | attr("config") %}
-      {% if search.enabled %}
-        <label class="md-header__button md-icon" for="__search">
-          {% include ".icons/material/magnify.svg" %}
-        </label>
-        {% include "partials/search.html" %}
-      {% endif %}
-    {% endif %}
-    <span class="vl vl-docs-gh">
-      <a class="gh-link" href="{{ config.repo_url }}" aria-label="The integration on GitHub" title="GitHub">{% include ".icons/fontawesome/brands/github.svg" %}</a>
-      <a class="btn btn-primary btn-sm" href="{{ home }}#install">Install</a>
-    </span>
-  </nav>
+    <a class="brand" href="{{ home if home else '#top' }}">
+      <span class="brand-mark">{% include ".icons/material/volcano-outline.svg" %}</span>
+      <span class="brand-text">Storz &amp; Bickel <small>for Home Assistant</small></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="{{ home }}#demo">Live demo</a>
+      <a href="{{ home }}#features">Features</a>
+      <a href="{{ home }}#sessions">Sessions</a>
+      <a href="{{ home }}#devices">Devices</a>
+      <a href="{{ home }}#faq">FAQ</a>
+      <a {% if not on_home %}class="active" {% endif %}href="{{ 'dashboards/' | url }}">Examples</a>
+    </nav>
+    <a class="gh-link" href="{{ config.repo_url }}" aria-label="The integration on GitHub" title="GitHub">{% include ".icons/fontawesome/brands/github.svg" %}</a>
+    <a class="btn btn-primary btn-sm" href="{{ home }}#install">Install</a>
+  </div>
 </header>

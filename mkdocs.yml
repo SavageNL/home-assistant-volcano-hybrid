@@ -30,20 +30,11 @@ theme:
   icon:
     logo: material/volcano-outline
     repo: fontawesome/brands/github
+  # Dark only, like the landing page: one look across the whole site.
   palette:
-    # Dark first, like the landing page; the toggle offers the light scheme.
-    - scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
-    - scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
+    scheme: slate
+    primary: custom
+    accent: custom
   features:
     - content.code.copy
     - content.tabs.link
@@ -73,6 +64,9 @@ markdown_extensions:
 # `mkdocs serve` rebuilds on changes here too (the snippets come from it).
 watch:
   - examples
+
+# No search: the header has no field for it, and the page list covers the site.
+plugins: []
 
 extra_css:
   - assets/site.css
