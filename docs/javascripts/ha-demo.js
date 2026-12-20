@@ -58,10 +58,72 @@
         if (next !== current || action !== attrs.hvac_action) {
           entity.update({ attributes: { current_temperature: next, hvac_action: action } });
         }
+        if (heating && current < target && next >= target) {
+          notify(provider, "Automation", `${attrs.friendly_name} reached ${target} °C`);
+        }
+        pumpTimer(provider, id, entity);
       }
     }
   };
   setInterval(tick, 1000);
+
+  // Nobody runs the pump for long: like the Fill a bag script, the demo
+  // switches it off again after a few seconds.
+  const PUMP_SECONDS = 5;
+  const pumpSince = new Map();
+  const pumpTimer = (provider, id, entity) => {
+    const key = `${provider.id}/${id}`;
+    if (entity.attributes.fan_mode !== "on") {
+      pumpSince.delete(key);
+      return;
+    }
+    const since = pumpSince.get(key) ?? Date.now();
+    pumpSince.set(key, since);
+    if (Date.now() - since >= PUMP_SECONDS * 1000) {
+      pumpSince.delete(key);
+      entity.update({ attributes: { fan_mode: "off" } });
+      notify(provider, "Script", `Pump off after ${PUMP_SECONDS} seconds`);
+    }
+  };
+
+  // A notification like Home Assistant's own, at the bottom of the window,
+  // shown only while that provider's dashboard is on screen. The label says
+  // what sends it in a real setup, as the dashboard YAML does not include it.
+  const visible = new Set();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const provider = entry.target.getAttribute("provider");
+      if (entry.isIntersecting) {
+        visible.add(provider);
+      } else {
+        visible.delete(provider);
+      }
+    }
+  });
+  for (const dashboard of document.querySelectorAll("ha-embed-dashboard, ha-embed-section, ha-embed-card")) {
+    observer.observe(dashboard);
+  }
+  const stack = document.createElement("div");
+  stack.className = "ha-demo-toasts";
+  stack.setAttribute("role", "status");
+  document.body.append(stack);
+  const notify = (provider, source, text) => {
+    if (!visible.has(provider.id)) {
+      return;
+    }
+    const toast = document.createElement("div");
+    toast.className = "ha-demo-toast";
+    const label = document.createElement("span");
+    label.className = "ha-demo-toast-source";
+    label.textContent = source;
+    toast.append(label, text);
+    stack.append(toast);
+    requestAnimationFrame(() => toast.classList.add("shown"));
+    setTimeout(() => {
+      toast.classList.remove("shown");
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  };
 
   // A dashboard gets a fixed height before it renders; once it has, grow it
   // to fit its content, so the demo never scrolls inside the page (a phone

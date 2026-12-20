@@ -1,5 +1,5 @@
 # Made-up states for the live demos on the examples site: a Volcano Hybrid
-# heating up with the pump on. The entity ids, units, ranges and icons copy
+# heating up, with the pump off. The entity ids, units, ranges and icons copy
 # what the integration creates; tests/test_docs_demos.py fails when an id
 # here or in examples/dashboards/ is not one the integration really has.
 - entity_id: climate.volcano_hybrid
@@ -11,10 +11,10 @@
     min_temp: 40
     max_temp: 230
     target_temp_step: 1
-    current_temperature: 182
+    current_temperature: 160
     temperature: 185
     fan_modes: ["off", "on"]
-    fan_mode: "on"
+    fan_mode: "off"
     # TARGET_TEMPERATURE | FAN_MODE | TURN_OFF | TURN_ON
     supported_features: 393
 - entity_id: sensor.volcano_hybrid_auto_off_time
