@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, PropertyMock, patch
 
@@ -12,12 +13,32 @@ from homeassistant.config_entries import ConfigEntryState
 from custom_components.volcano_hybrid.volcano_ble import DeviceFamily
 
 from . import FakeDevice, make_config_entry
+from .deprecations import deprecation_reports
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Generator
 
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+
+@pytest.fixture(autouse=True)
+def fail_on_deprecation_reports(
+    caplog: pytest.LogCaptureFixture,
+) -> Generator[None]:
+    """
+    Fail a test in which Home Assistant reports a deprecated API in use.
+
+    Home Assistant only logs these, so without this they pass unnoticed until a
+    user's log shows them. It only sees the deprecations of the Home Assistant
+    release the tests run against.
+    """
+    caplog.set_level(logging.WARNING)
+    yield
+    if reports := deprecation_reports(caplog.get_records("call")):
+        pytest.fail(
+            "Home Assistant reported deprecated API use:\n" + "\n".join(reports)
+        )
 
 
 @pytest.fixture(autouse=True)
