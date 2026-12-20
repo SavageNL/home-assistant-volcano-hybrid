@@ -72,7 +72,7 @@
       <div>
         <span class="eyebrow">Free &amp; open source · One-click install · Local Bluetooth</span>
         <h1>Your vaporizer, <em>on your dashboard.</em></h1>
-        <p class="lead">Set the temperature from your phone, fill a bag on a schedule and get a ping the moment it is ready. A Home Assistant integration for Storz &amp; Bickel's Volcano Hybrid, Crafty, Venty and Veazy.</p>
+        <p class="lead">See the temperature at a glance, switch between your favourite settings with one tap, and let the room tell you when it is ready. A Home Assistant integration for Storz &amp; Bickel's Volcano Hybrid, Crafty, Venty and Veazy.</p>
         <ul class="chips" aria-label="Supported devices">
           <li class="chip ok" title="Tested on hardware">Volcano Hybrid ✓</li>
           <li class="chip ok" title="Tested on hardware">Crafty+ ✓</li>
@@ -256,7 +256,7 @@
         <div class="card">
           <span class="ic">{{ icon("material/bell-ring-outline") }}</span>
           <h3>A Ready you can trust</h3>
-          <p>The same signal that makes the device vibrate. Wait on it in a script, or send it to your phone.</p>
+          <p>The same signal that makes the device vibrate. Wait on it in a script, or flash a lamp when it turns on.</p>
         </div>
         <div class="card">
           <span class="ic">{{ icon("material/tune-variant") }}</span>
@@ -324,29 +324,28 @@
         </ul>
         <div class="code-card">
           <div class="head"><span>automations.yaml</span><span class="tag muted">Roll your own</span></div>
-<pre><span class="c"># Tell me when it is ready</span>
+<pre><span class="c"># Flash the lamp when it is ready</span>
 <span class="k">triggers</span>:
   - <span class="k">trigger</span>: state
     <span class="k">entity_id</span>: binary_sensor.volcano_hybrid_ready
     <span class="k">to</span>: <span class="s">"on"</span>
 <span class="k">actions</span>:
-  - <span class="k">action</span>: notify.mobile_app_phone
+  - <span class="k">action</span>: light.turn_on
+    <span class="k">target</span>:
+      <span class="k">entity_id</span>: light.living_room
     <span class="k">data</span>:
-      <span class="k">message</span>: <span class="s">"Volcano is at temperature"</span>
+      <span class="k">flash</span>: short
 
-<span class="c"># Warm it up when I get home</span>
+<span class="c"># Switch it off when I leave the house</span>
 <span class="k">triggers</span>:
   - <span class="k">trigger</span>: zone
     <span class="k">entity_id</span>: person.me
     <span class="k">zone</span>: zone.home
-    <span class="k">event</span>: enter
+    <span class="k">event</span>: leave
 <span class="k">actions</span>:
-  - <span class="k">action</span>: climate.set_temperature
+  - <span class="k">action</span>: climate.turn_off
     <span class="k">target</span>:
-      <span class="k">entity_id</span>: climate.volcano_hybrid
-    <span class="k">data</span>:
-      <span class="k">hvac_mode</span>: heat
-      <span class="k">temperature</span>: 185</pre>
+      <span class="k">entity_id</span>: climate.volcano_hybrid</pre>
         </div>
       </div>
     </div>
