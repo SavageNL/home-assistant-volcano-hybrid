@@ -62,4 +62,30 @@
     }
   };
   setInterval(tick, 1000);
+
+  // A dashboard gets a fixed height before it renders; once it has, grow it
+  // to fit its content, so the demo never scrolls inside the page (a phone
+  // stacks the sections and needs much more room than a wide screen).
+  const findScroller = (root) => {
+    for (const el of root.querySelectorAll("*")) {
+      if (el.classList.contains("scroller")) {
+        return el;
+      }
+      const inner = el.shadowRoot && findScroller(el.shadowRoot);
+      if (inner) {
+        return inner;
+      }
+    }
+    return null;
+  };
+  const fit = () => {
+    for (const dashboard of document.querySelectorAll("ha-embed-dashboard")) {
+      const scroller = findScroller(dashboard.shadowRoot ?? dashboard);
+      if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) {
+        const extra = scroller.scrollHeight - scroller.clientHeight;
+        dashboard.style.height = `${dashboard.getBoundingClientRect().height + extra}px`;
+      }
+    }
+  };
+  setInterval(fit, 500);
 })();
