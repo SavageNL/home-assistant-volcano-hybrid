@@ -162,6 +162,16 @@ class DeviceData:
         return self.current_temp < self.set_temp_state
 
     @property
+    def reached_without_reading(self) -> bool:
+        """
+        Whether the device says it is at its target while giving no reading.
+
+        Only for families that may not report a current temperature; the others
+        are judged by their reading alone, since "setpoint reached" can be stale.
+        """
+        return False
+
+    @property
     def is_cooling(self) -> bool:
         """Whether the device is still cooling down; only the Volcano infers this."""
         return False

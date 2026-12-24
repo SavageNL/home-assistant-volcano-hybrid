@@ -67,6 +67,56 @@ def test_apply_status_on_a_venty() -> None:
     assert data.permanent_bluetooth is True  # unchanged when the frame omits it
 
 
+@pytest.mark.parametrize("raw", [0, 0xFFFF])
+def test_setpoint_bit_stands_in_for_a_missing_reading(raw: int) -> None:
+    """Without a current temperature, the device's own bit decides (spec §2.4)."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+
+    def apply(settings: int, mode: int = 1) -> None:
+        # 15 bytes: V01.11 sends no settings2.
+        frame = bytes([1, 0, *raw.to_bytes(2, "little"), *(1880).to_bytes(2, "little")])
+        frame += bytes([5, 10, 26, 102, 0, mode, 0, 0, settings])
+        data.apply_status(f.parse_status(frame))
+
+    apply(0)
+    assert data.current_temp is None
+    assert data.permanent_bluetooth is None
+    assert data.is_heating is True
+    assert data.reached_without_reading is False
+
+    apply(f.BIT_SETPOINT_REACHED)
+    assert data.is_heating is False
+    assert data.reached_without_reading is True
+
+    # The bit says nothing about a target the device has not taken yet.
+    data.set_temp_write = 200
+    assert data.reached_without_reading is False
+    data.clear_open_writes()
+
+    apply(f.BIT_SETPOINT_REACHED, mode=0)
+    assert data.is_heating is False
+    assert data.reached_without_reading is False
+    # Nor about a heater that has not confirmed it is on.
+    data.heater_write = True
+    assert data.reached_without_reading is False
+
+
+def test_a_reading_wins_over_the_setpoint_bit() -> None:
+    """With a current temperature the bit, which can be stale, is not used."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    data.apply_status(_status())
+    assert data.at_temperature is True
+    assert data.is_heating is True
+    assert data.reached_without_reading is False
+
+
+def test_heating_is_unknown_without_reading_or_setpoint_bit() -> None:
+    """Nothing is claimed before the first status."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    data.heater = True
+    assert data.is_heating is None
+
+
 def test_mode_properties_are_unknown_before_a_status() -> None:
     """Nothing is claimed about the heater mode until a status arrives."""
     data: VentyData = FakeDevice(DeviceFamily.VENTY).data

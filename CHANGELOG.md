@@ -33,6 +33,10 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   later, for example when someone only turned the fan on at the device. While
   it was remembered, the climate card also showed the failed command as the
   device's state.
+- Venty and Veazy: **Wait for temperature** always ran into its timeout on a
+  device that reports no current temperature, as a Venty on firmware V01.11
+  turned out to do (#112), and the thermostat never showed *Heating*. Both now
+  go by the device's own "setpoint reached" signal when there is no reading.
 - On Home Assistant 2026.12, the **Wait for temperature** action failed with
   an error every time: it used a unit conversion that Home Assistant removed in
   that release.

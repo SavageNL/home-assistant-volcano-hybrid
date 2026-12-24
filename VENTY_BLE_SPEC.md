@@ -5,8 +5,9 @@ Energy. The vendor calls this protocol family *Qvap* in its code and the two dev
 it entirely; the few places they differ are called out. Written up the same way as
 [`VOLCANO_BLE_SPEC.md`](VOLCANO_BLE_SPEC.md) and [`CRAFTY_BLE_SPEC.md`](CRAFTY_BLE_SPEC.md).
 
-This is a **desk decode, not a live observation**. Nobody involved in this integration owns
-either device; every claim carries a tag saying where it came from.
+This is a **desk decode**, checked against one diagnostics download from a real Venty (§2.4).
+Nobody involved in this integration owns either device; every claim carries a tag saying
+where it came from.
 
 | Tag | Meaning |
 |---|---|
@@ -72,7 +73,7 @@ All multi-byte numbers are little-endian. Temperatures are °C ×10.
 |---|---|---|---|
 | 0 | command id `0x01` | | CONFIRMED |
 | 1 | mask (echo; unused on read) | | CONFIRMED |
-| 2–3 | **Current temperature** | uint16, °C ×10 | CONFIRMED (the app's `updateCurrTemperatureMobile((b2 + b3*256)/10)`). storz-rs labels these bytes "UNUSED" and reactive-volcano-app ignores them; the vendor app is right |
+| 2–3 | **Current temperature** | uint16, °C ×10 | Position and scale CONFIRMED (the app's `updateCurrTemperatureMobile((b2 + b3*256)/10)`), but **do not rely on it holding a reading**: §2.4 |
 | 4–5 | **Target temperature** | uint16, °C ×10; 40–210 °C | CONFIRMED |
 | 6 | **Boost offset** | uint8, °C, added to the target in boost mode; app clamps 1–99 | CONFIRMED |
 | 7 | **Superboost offset** | uint8, °C; app clamps 1–99 | CONFIRMED |
@@ -122,6 +123,27 @@ A settings write is therefore a masked update: to enable *charge optimisation* t
 
 reactive-volcano-app and storz-rs treat bit 6 as also meaning *vibration*. The vendor app
 does not: vibration is a command `0x06` field (§5.1). Trust the vendor.
+
+### 2.4 Current temperature may be missing
+
+A diagnostics download from a Venty on firmware V01.11 (issue #112), taken while it was
+heating with *setpoint reached* set, had no usable current temperature: bytes 2–3 decoded
+to 0 °C or to more than 230 °C (the download does not say which). The vendor app parses the
+bytes but hides the label it writes them to while a Venty or Veazy is connected
+(`hideCurrTemperature(true)`, CONFIRMED) and colours the *target* by the setpoint bit
+instead; storz-rs labels the bytes "UNUSED" and reactive-volcano-app ignores them. That
+these devices never report a current temperature is therefore STRONG, but rests on a single
+hardware snapshot.
+
+Without a reading a client has only settings bit 1 to tell whether the device is at its
+target. How quickly that bit clears after a new target or a heater start, and whether small
+increases clear it at all (on the Volcano they do not), is unknown (§7), so the integration
+wants it to hold for 5 s before it ends a wait.
+
+The same download bears out the `0x02` string decode (`V01.11`, `B01.11`), replies to
+`0x01`, `0x02`, `0x04`, `0x05`, `0x06` and `0x1D`, and the control characteristic taking both
+write types. Its `0x01` reply carried no settings2, so it was shorter than 17 bytes. No
+write was observed.
 
 ---
 
@@ -292,7 +314,9 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 2. Mask `0x10` (auto-off countdown write) and heater modes `2`/`3` over BLE (§2.2).
 3. What superboost adds to the target (§5). Read `0x01` in each mode with known offsets.
 4. Frame bytes 12, 18, 19 of `0x01`, and 8–10 of `0x02`.
-5. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
+5. What bytes 2–3 of `0x01` hold (§2.4), and when settings bit 1 clears: log raw `0x01`
+   frames through a heat-up, a small and a large target increase, and off/on again.
+6. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
    Bluetooth matcher can use it.
 
 ---

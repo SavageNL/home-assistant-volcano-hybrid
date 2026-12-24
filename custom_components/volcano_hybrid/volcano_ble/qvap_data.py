@@ -161,6 +161,34 @@ class QvapData(DeviceData):
             else generation >= self.BLUETOOTH_FEATURES_FIRMWARE
         )
 
+    @property
+    def is_heating(self) -> bool | None:
+        """
+        Whether the heater is working towards its setpoint.
+
+        A Venty was seen heating without a current temperature (spec §2.4); then
+        the device's own "setpoint reached" bit is all there is to go by.
+        """
+        if self.heater_state and self.current_temp is None:
+            return None if self.at_temperature is None else not self.at_temperature
+        return super().is_heating
+
+    @property
+    def reached_without_reading(self) -> bool:
+        """
+        Whether "setpoint reached" stands in for a missing reading (spec §2.4).
+
+        The heater and target must be the device's own confirmed values: while a
+        write is pending the bit still describes the state before it.
+        """
+        return (
+            self.current_temp is None
+            and self.heater is True
+            and not self.heater_needs_write
+            and not self.set_temp_needs_write
+            and self.at_temperature is True
+        )
+
     def apply_status(self, status: QvapStatus) -> None:
         """Take over a command-0x01 reply (spec §2.1, §2.3)."""
         self.current_temp = status.current_temp
