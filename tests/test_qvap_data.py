@@ -218,3 +218,14 @@ def test_current_temperature_above_the_target_range_is_kept() -> None:
     data.current_temp = 231
     assert data.current_temp is None
     assert data.MAX_TEMP == 210
+
+
+def test_auto_off_at_follows_the_countdown() -> None:
+    """The countdown has to be seen running, and ends with the heater."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    data.apply_status(_status(countdown=119))
+    assert data.auto_off_at is None
+    data.apply_status(_status(countdown=118))
+    assert data.auto_off_at is not None
+    data.apply_status(_status(countdown=0, heater_mode=0))
+    assert data.auto_off_at is None

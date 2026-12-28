@@ -286,7 +286,7 @@ class CraftyDevice(StorzBickelDevice):
         self.data.auto_off_seconds = _u16(data)
 
     async def _parse_countdown(self, data: bytearray) -> None:
-        self.data.auto_off_countdown = _u16(data)
+        self.data.apply_countdown(_u16(data))
         await self._async_try_ensure_written_values()
 
     def _parse_hours(self, data: bytearray) -> None:

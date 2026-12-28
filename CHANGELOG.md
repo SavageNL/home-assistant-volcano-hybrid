@@ -21,6 +21,15 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   device sent, with the last few minutes of status changes, so a report can
   show what the integration does not decode yet. The frame that holds the
   serial number is left out.
+- Crafty, Venty and Veazy: an **Auto off at** sensor with the time the heater
+  switches off by itself. A dashboard can show it counting down, without the
+  database row that *Auto off countdown* adds every second.
+
+### Changed
+
+- **Auto off countdown** is disabled by default on new installations. Where you
+  already have it, it stays as it is; you can disable it and use **Auto off
+  at** instead.
 
 ### Fixed
 

@@ -407,6 +407,10 @@ async def test_unconfirmed_writes_are_replayed_while_on() -> None:
 
     await client.notify_callbacks[CHAR_AUTO_OFF_COUNTDOWN](None, bytearray(u16(80)))
     assert device.data.auto_off_countdown == 80
+    # It went down from 90 with the heater on, so it is running.
+    assert device.data.auto_off_at is not None
+    await client.notify_callbacks[CHAR_PRJSTAT1](None, bytearray(u16(0)))
+    assert device.data.auto_off_at is None
     assert client.written == [
         (CHAR_HEATER_OFF, b"\x00\x00"),
         (CHAR_TARGET_TEMP, u16(1900)),

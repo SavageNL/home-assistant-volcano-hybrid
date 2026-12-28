@@ -93,6 +93,7 @@ class VolcanoSensor(StrEnum):
     SUPERBOOST_MODE = "superboost_mode"
     AUTO_OFF_SECONDS = "auto_off_seconds"
     AUTO_OFF_COUNTDOWN = "auto_off_countdown"
+    AUTO_OFF_AT = "auto_off_at"
     CHARGE_LED = "charge_led"
     FIND_DEVICE = "find_device"
     FIND_MODE = "find_mode"

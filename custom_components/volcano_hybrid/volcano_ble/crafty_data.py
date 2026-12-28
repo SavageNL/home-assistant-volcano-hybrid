@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 
+from .auto_off import AutoOffClock
 from .const import (
     PORTABLE_MAX_READING,
     PORTABLE_MAX_TEMP,
@@ -83,6 +85,7 @@ class CraftyData(DeviceData):
             VolcanoSensor.AUTO_CONNECT,
             VolcanoSensor.BATTERY,
             VolcanoSensor.AUTO_OFF_COUNTDOWN,
+            VolcanoSensor.AUTO_OFF_AT,
             VolcanoSensor.HEAT_TIME,
             VolcanoSensor.RSSI,
             VolcanoSensor.CONNECTED_ADDR,
@@ -121,6 +124,7 @@ class CraftyData(DeviceData):
         self.led_brightness: int | None = None
         self.auto_off_seconds: int | None = None
         self.auto_off_countdown: int | None = None
+        self._auto_off = AutoOffClock()
         self.heat_hours: int | None = None
         self.heat_minutes: int | None = None
         self.vibration: bool | None = None
@@ -146,6 +150,23 @@ class CraftyData(DeviceData):
         self.discharge_cycles: int | None = None
         self.error: bool | None = None
         self.needs_factory_reset: bool | None = None
+
+    @property
+    def auto_off_at(self) -> datetime | None:
+        """When the heater switches off by itself; None while nothing counts down."""
+        return self._auto_off.ends_at
+
+    def _update_auto_off(self) -> None:
+        self._auto_off.update(
+            self.auto_off_countdown,
+            heating=self.heater is True,
+            now=datetime.now(UTC),
+        )
+
+    def apply_countdown(self, seconds: int) -> None:
+        """Take over a reading of the auto-off countdown (spec §3)."""
+        self.auto_off_countdown = seconds
+        self._update_auto_off()
 
     @property
     def firmware_generation(self) -> tuple[int, int] | None:
@@ -195,6 +216,7 @@ class CraftyData(DeviceData):
         """Decode PRJSTAT1 (spec §4.1)."""
         self.prj1 = word
         self.heater = bool(word & MASK_PRJSTAT_CRAFTY_ACTIVE)
+        self._update_auto_off()
         self.boost_mode = bool(word & MASK_PRJSTAT_BOOST_MODE_ENABLED)
         self.superboost_mode = bool(word & MASK_PRJSTAT_SUPERBOOST_MODE_ENABLED)
         self.needs_factory_reset = bool(word & MASK_PRJSTAT_NEEDS_FACTORY_RESET)
