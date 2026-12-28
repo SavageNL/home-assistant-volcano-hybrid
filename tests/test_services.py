@@ -18,6 +18,7 @@ from custom_components.volcano_hybrid.coordinator import (
     WAIT_HEATER_OFF,
 )
 from custom_components.volcano_hybrid.services import SERVICE_WAIT_FOR_TEMPERATURE
+from custom_components.volcano_hybrid.volcano_ble import DeviceFamily
 
 from . import FakeVolcanoBLE, get_entity_id
 
@@ -187,6 +188,55 @@ async def test_a_blip_does_not_end_the_wait(
     mock_volcano.data.current_temp = 190
     mock_volcano.data_updated()
     assert await task == {"reached": True, "reason": None}
+
+
+@pytest.mark.parametrize("device_family", [DeviceFamily.VENTY], indirect=True, ids=str)
+async def test_no_reading_waits_for_the_setpoint_signal(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_volcano: FakeVolcanoBLE,
+) -> None:
+    """A Venty without a reading is reached once its signal has held a while."""
+    entity_id = await _heating(hass, mock_volcano, current=0)
+    data = mock_volcano.data
+    data.at_temperature = False
+    mock_volcano.data_updated()
+    with patch(
+        "custom_components.volcano_hybrid.coordinator.WAIT_REACHED_SETTLE", GRACE
+    ):
+        task = asyncio.ensure_future(_wait(hass, entity_id))
+        await _settle()
+
+        # Still set from before for a moment: forgotten again.
+        data.at_temperature = True
+        mock_volcano.data_updated()
+        await asyncio.sleep(GRACE / 4)
+        data.at_temperature = False
+        mock_volcano.data_updated()
+        await asyncio.sleep(GRACE * 2)
+        assert not task.done()
+
+        data.at_temperature = True
+        mock_volcano.data_updated()
+        await _settle()
+        assert not task.done()
+        async with asyncio.timeout(5):
+            assert await task == {"reached": True, "reason": None}
+
+
+async def test_volcano_without_a_reading_is_not_reached(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_volcano: FakeVolcanoBLE,
+) -> None:
+    """A Volcano's latched signal never stands in for a missing reading."""
+    entity_id = await _heating(hass, mock_volcano, current=0)
+    mock_volcano.data.at_temperature = True
+    with patch("custom_components.volcano_hybrid.coordinator.WAIT_REACHED_SETTLE", 0):
+        assert await _wait(hass, entity_id, timeout=0.05) == {
+            "reached": False,
+            "reason": "timeout",
+        }
 
 
 async def test_turn_on(

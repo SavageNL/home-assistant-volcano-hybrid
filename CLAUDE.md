@@ -73,7 +73,7 @@ Three protocol references live in the repo root, one per protocol:
 - `CRAFTY_BLE_SPEC.md` — the Crafty and Crafty+, decoded from the vendor web app.
 - `VENTY_BLE_SPEC.md` — the Qvap protocol spoken by the Venty and Veazy (framed commands, polled rather than pushed).
 
-Keep them in sync when the protocol layer learns something new about a device, and cite their confidence tags — CONFIRMED / STRONG / SPECULATIVE — rather than promoting a guess. `tests/test_spec_traceability.py` fails when a UUID or mask in `crafty.py`, `crafty_data.py`, `qvap.py` or `qvap_frames.py` is missing from the spec it implements. Only CONFIRMED / STRONG features are exposed as entities. The Crafty, Venty and Veazy are untested on hardware; say so in the README and CHANGELOG until that changes.
+Keep them in sync when the protocol layer learns something new about a device, and cite their confidence tags — CONFIRMED / STRONG / SPECULATIVE — rather than promoting a guess. `tests/test_spec_traceability.py` fails when a UUID or mask in `crafty.py`, `crafty_data.py`, `qvap.py` or `qvap_frames.py` is missing from the spec it implements. Only CONFIRMED / STRONG features are exposed as entities. The original Crafty and the Veazy are untested on hardware, and of the Venty only reading has been seen working; say so in the README and CHANGELOG until that changes.
 
 Two layers, deliberately separated:
 

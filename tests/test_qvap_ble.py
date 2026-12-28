@@ -442,6 +442,28 @@ async def test_malformed_and_unknown_frames_are_ignored() -> None:
     assert device.data.current_temp == 184
 
 
+async def test_raw_frames_are_recorded_without_the_serial() -> None:
+    """Received frames are kept raw, short ones too, but never the identity."""
+    device, simulated = await connect()
+    data = device.data
+    assert data.serial_number == "VY123456"
+    assert set(data.latest_frames) == {
+        f.CMD_STATUS,
+        f.CMD_FIRMWARE,
+        f.CMD_USAGE,
+        f.CMD_SETTINGS,
+        f.CMD_ADVERTISING,
+    }
+    assert data.latest_frames[f.CMD_STATUS] == bytes(simulated.status)
+
+    callback = simulated.client.notify_callbacks[CHAR_CONTROL]
+    await callback(FakeCharacteristic(CHAR_CONTROL), bytearray([0x01, 0, 0x10]))
+    assert [frame for _, frame in data.status_history] == [
+        bytes(simulated.status),
+        bytes([0x01, 0, 0x10]),
+    ]
+
+
 async def test_gap_name_without_a_serial_is_ignored() -> None:
     """A device name without the serial word leaves the serial to command 0x05."""
     client = _client(b"S&B")

@@ -92,6 +92,12 @@ WAIT_GRACE = {
     WAIT_DISCONNECTED: 30.0,
 }
 
+# How long "setpoint reached" has to hold, in seconds, before it ends a wait on
+# a device without a temperature reading. The bit may lag a new target or a
+# heater that was just switched on; this spans several of the 1 s polls.
+WAIT_REACHED_SETTLE = 5.0
+_REACHED_SIGNAL = "reached_signal"
+
 type VolcanoHybridConfigEntry = ConfigEntry[VolcanoHybridCoordinator]
 
 
@@ -381,7 +387,8 @@ class VolcanoHybridCoordinator(DataUpdateCoordinator[DeviceData]):
         the way it was asked for: someone changes the target, or the heater is
         off or the device disconnected for longer than its WAIT_GRACE. A target
         below the current temperature counts as reached; this never waits for
-        the device to cool down.
+        the device to cool down. A device that gives no reading is judged by its
+        own "setpoint reached" signal instead, and the tolerance has no effect.
         """
         target = self.data.set_temp_state
         if target is None:
@@ -439,8 +446,13 @@ class VolcanoHybridCoordinator(DataUpdateCoordinator[DeviceData]):
                 raise TemperatureWaitError(reason)
             wake = remaining if wake is None else min(wake, remaining)
         if wake is not None:
+            since.pop(_REACHED_SIGNAL, None)
             return wake
 
+        if data.reached_without_reading:
+            held = now - since.setdefault(_REACHED_SIGNAL, now)
+            return max(0.0, WAIT_REACHED_SETTLE - held)
+        since.pop(_REACHED_SIGNAL, None)
         current = data.current_temp
         return 0 if current is not None and current >= target - tolerance else None
 

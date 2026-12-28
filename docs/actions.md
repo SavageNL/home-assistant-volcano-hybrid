@@ -17,6 +17,10 @@ the device's thermostat (`climate`) entity.
 A target at or below the current temperature counts as reached straight away: the
 action never waits for the device to cool down.
 
+A Venty or Veazy that reports no current temperature is judged by its own "setpoint
+reached" signal instead, once that has held for 5 seconds. `tolerance` has no effect
+then, and after a small increase of the target the signal may still be set from before.
+
 The wait ends without reaching the target when:
 
 | Reason | What happened |

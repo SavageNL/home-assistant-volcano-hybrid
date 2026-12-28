@@ -32,7 +32,7 @@ Or download the latest release and put `custom_components/volcano_hybrid` in you
 | Volcano Hybrid | yes | — |
 | Crafty+ | yes | every reading and control confirmed (firmware V03.25) |
 | Crafty | **no** | monitor-only below firmware V02.51 |
-| Venty | **no** | polled every second while connected |
+| Venty | reading only | controls untested; no current temperature reported (firmware V01.11); polled every second while connected |
 | Veazy | **no** | polled every second while connected |
 
 ## Help wanted

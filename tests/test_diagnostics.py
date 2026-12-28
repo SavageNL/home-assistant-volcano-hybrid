@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from homeassistant.components.diagnostics import REDACTED
@@ -13,6 +14,7 @@ from custom_components.volcano_hybrid.diagnostics import (
 )
 from custom_components.volcano_hybrid.volcano_ble import DeviceFamily
 from custom_components.volcano_hybrid.volcano_ble.crafty_data import CraftyData
+from custom_components.volcano_hybrid.volcano_ble.qvap_data import QvapData
 
 from . import FakeDevice, FakeVolcanoBLE
 
@@ -121,6 +123,38 @@ async def test_diagnostics_for_a_venty(
     assert diagnostics["state"]["heater_mode_name"] is None
     assert "registers" not in diagnostics
     assert "fan" not in diagnostics["state"]
+    assert diagnostics["frames"] == {"latest": {}, "status_history": []}
+
+
+@pytest.mark.parametrize("device_family", [DeviceFamily.VENTY], indirect=True, ids=str)
+async def test_diagnostics_include_raw_venty_frames(
+    hass: HomeAssistant, init_integration: MockConfigEntry, mock_volcano: FakeDevice
+) -> None:
+    """The raw frames are reported, with the age of each status change."""
+    data = mock_volcano.data
+    assert isinstance(data, QvapData)
+    clock = "custom_components.volcano_hybrid.volcano_ble.qvap_data.time.monotonic"
+    with patch(clock) as monotonic:
+        for now, frame in (
+            (100.0, b"\x01\x00"),
+            (101.0, b"\x01\x00"),
+            (102.0, b"\x01\x02"),
+            (103.0, b"\x02\x01"),
+            (103.0, b"\x05VY123456"),
+        ):
+            monotonic.return_value = now
+            data.record_frame(frame)
+        monotonic.return_value = 110.0
+        diagnostics = await async_get_config_entry_diagnostics(hass, init_integration)
+
+    assert diagnostics["frames"] == {
+        "latest": {"0x01": "0102", "0x02": "0201"},
+        "status_history": [
+            {"seconds_ago": 10.0, "frame": "0100"},
+            {"seconds_ago": 8.0, "frame": "0102"},
+        ],
+    }
+    json.dumps(diagnostics)
 
 
 @pytest.mark.parametrize("device_family", [DeviceFamily.CRAFTY], indirect=True, ids=str)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import time
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -13,6 +14,7 @@ from .const import format_register
 from .coordinator import VolcanoHybridConfigEntry
 from .volcano_ble import VolcanoHybridData
 from .volcano_ble.crafty_data import CraftyData
+from .volcano_ble.qvap_data import QvapData
 
 TO_REDACT = {CONF_ADDRESS, "connected_addr", "serial_number"}
 
@@ -113,6 +115,21 @@ async def async_get_config_entry_diagnostics(
             "system_status": format_register(data.system_status),
             "battery_status1": format_register(data.battery_status1),
             "battery_status2": format_register(data.battery_status2),
+        }
+    elif isinstance(data, QvapData):
+        # The Venty/Veazy frames as received (VENTY_BLE_SPEC.md §2, §3): the
+        # history shows when a bit changes, which one snapshot cannot. The
+        # identity frame is never recorded, as it holds the serial number.
+        now = time.monotonic()
+        diagnostics["frames"] = {
+            "latest": {
+                f"0x{cmd:02x}": frame.hex()
+                for cmd, frame in sorted(data.latest_frames.items())
+            },
+            "status_history": [
+                {"seconds_ago": round(now - seen, 1), "frame": frame.hex()}
+                for seen, frame in data.status_history
+            ],
         }
     if extended := await entry.runtime_data.async_read_extended_diagnostics():
         # Values only community clients read (CRAFTY_BLE_SPEC.md §4.4), raw

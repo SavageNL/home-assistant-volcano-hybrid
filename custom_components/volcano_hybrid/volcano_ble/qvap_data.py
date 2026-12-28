@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import time
+from collections import deque
 from typing import ClassVar
 
 from .const import (
@@ -22,6 +24,11 @@ from .qvap_frames import (
     BIT_FAHRENHEIT,
     BIT_SETPOINT_REACHED,
     BIT_TARGET_CHANGED,
+    CMD_ADVERTISING,
+    CMD_FIRMWARE,
+    CMD_SETTINGS,
+    CMD_STATUS,
+    CMD_USAGE,
     HEATER_MODE_BOOST,
     HEATER_MODE_OFF,
     HEATER_MODE_SUPERBOOST,
@@ -38,6 +45,15 @@ COLOR_OPTIONS = ["black", "blue", "pink", "orange"]
 _COLOR_BY_INDEX = {2: "blue", 3: "pink", 4: "orange"}
 # The vendor app reads major/minor out of `V01.13` with `(\d+)\.?(\d+)$`.
 _FIRMWARE = re.compile(r"(\d+)\.?(\d+)$")
+
+# Raw frames kept for the diagnostics download. Never CMD_IDENTITY: it holds the
+# serial, and in the device's special mode a chip UID (spec §3.3).
+_RECORDED_COMMANDS = frozenset(
+    {CMD_STATUS, CMD_FIRMWARE, CMD_USAGE, CMD_SETTINGS, CMD_ADVERTISING}
+)
+# Only changed status frames are kept, so at one poll a second this is at least
+# five minutes: enough for a heat-up and a few target changes.
+STATUS_HISTORY_LENGTH = 300
 
 _SHARED_CAPABILITIES = frozenset(
     {
@@ -122,6 +138,20 @@ class QvapData(DeviceData):
         self.invalid_application: bool | None = None
         self.invalid_bootloader: bool | None = None
         self.find_mode: bool | None = None
+        # The last raw frame per command, and each changed status frame with the
+        # time.monotonic() it was first seen at.
+        self.latest_frames: dict[int, bytes] = {}
+        self.status_history: deque[tuple[float, bytes]] = deque(
+            maxlen=STATUS_HISTORY_LENGTH
+        )
+
+    def record_frame(self, frame: bytes) -> None:
+        """Keep a raw frame for the diagnostics, malformed ones included."""
+        if not frame or frame[0] not in _RECORDED_COMMANDS:
+            return
+        if frame[0] == CMD_STATUS and frame != self.latest_frames.get(CMD_STATUS):
+            self.status_history.append((time.monotonic(), frame))
+        self.latest_frames[frame[0]] = frame
 
     @property
     def boost_mode(self) -> bool | None:
@@ -159,6 +189,34 @@ class QvapData(DeviceData):
             None
             if generation is None
             else generation >= self.BLUETOOTH_FEATURES_FIRMWARE
+        )
+
+    @property
+    def is_heating(self) -> bool | None:
+        """
+        Whether the heater is working towards its setpoint.
+
+        A Venty was seen heating without a current temperature (spec §2.4); then
+        the device's own "setpoint reached" bit is all there is to go by.
+        """
+        if self.heater_state and self.current_temp is None:
+            return None if self.at_temperature is None else not self.at_temperature
+        return super().is_heating
+
+    @property
+    def reached_without_reading(self) -> bool:
+        """
+        Whether "setpoint reached" stands in for a missing reading (spec §2.4).
+
+        The heater and target must be the device's own confirmed values: while a
+        write is pending the bit still describes the state before it.
+        """
+        return (
+            self.current_temp is None
+            and self.heater is True
+            and not self.heater_needs_write
+            and not self.set_temp_needs_write
+            and self.at_temperature is True
         )
 
     def apply_status(self, status: QvapStatus) -> None:
