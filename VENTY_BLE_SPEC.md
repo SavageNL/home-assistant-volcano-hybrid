@@ -131,9 +131,20 @@ heating with *setpoint reached* set, had no usable current temperature: bytes 2�
 to 0 °C or to more than 230 °C (the download does not say which). The vendor app parses the
 bytes but hides the label it writes them to while a Venty or Veazy is connected
 (`hideCurrTemperature(true)`, CONFIRMED) and colours the *target* by the setpoint bit
-instead; storz-rs labels the bytes "UNUSED" and reactive-volcano-app ignores them. That
-these devices never report a current temperature is therefore STRONG, but rests on a single
-hardware snapshot.
+instead; storz-rs labels the bytes "UNUSED" and reactive-volcano-app ignores them.
+
+The value there is **`0x8000`** (3276.8 °C if decoded), meaning *not reported*: status
+frames from an owner's Venty on V01.11 have it both idle and heating (lorek123/ha-snb#8, as
+recorded in snb-ble 0.1.25), for example
+
+```
+01 00 00 80 08 07 0f 0f 31 77 00 01 00 00 d8 00
+```
+
+That is 16 bytes: target 180 °C, heater on, no settings2. It fits the download above. That
+these devices never report a current temperature is therefore STRONG for the Venty on V01.11;
+other firmware and the Veazy have not been seen. Our own raw frames are still to confirm it:
+the diagnostics carry them from 1.2.2 on.
 
 Without a reading a client has only settings bit 1 to tell whether the device is at its
 target. How quickly that bit clears after a new target or a heater start, and whether small
@@ -314,10 +325,11 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 2. Mask `0x10` (auto-off countdown write) and heater modes `2`/`3` over BLE (§2.2).
 3. What superboost adds to the target (§5). Read `0x01` in each mode with known offsets.
 4. Frame bytes 12, 18, 19 of `0x01`, and 8–10 of `0x02`.
-5. What bytes 2–3 of `0x01` hold (§2.4), and when settings bit 1 clears: do a heat-up, a
-   small and a large target increase, and off/on again, then download the diagnostics within
-   five minutes. `frames.status_history` in it holds every changed `0x01` frame, raw, with
-   how many seconds before the download it was first seen.
+5. Whether bytes 2–3 of `0x01` hold `0x8000` on other firmware and on the Veazy (§2.4), and
+   when settings bit 1 clears: do a heat-up, a small and a large target increase, and off/on
+   again, then download the diagnostics within five minutes. `frames.status_history` in it
+   holds every changed `0x01` frame, raw, with how many seconds before the download it was
+   first seen.
 6. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
    Bluetooth matcher can use it.
 
@@ -336,3 +348,7 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 - **[reactive-volcano-app](https://github.com/firsttris/reactive-volcano-app)**
   (`src/hooks/venty-veazy/*`) — TypeScript web app storz-rs was derived from; same
   agreements and disagreements.
+- **[lorek123/ha-snb#8](https://github.com/lorek123/ha-snb/issues/8)** — a Venty owner's log
+  (V01.11); original source of the `0x8000` in §2.4. Read through
+  **[snb-ble](https://github.com/lorek123/snb-ble)** 0.1.25, whose tests and changelog record
+  the frame; the log itself was not checked.
