@@ -91,6 +91,9 @@
       "last_fault": {
         "default": "mdi:alert-circle-outline"
       },
+      "auto_off_at": {
+        "default": "mdi:timer-off-outline"
+      },
       "auto_off_countdown": {
         "default": "mdi:timer-sand"
       },

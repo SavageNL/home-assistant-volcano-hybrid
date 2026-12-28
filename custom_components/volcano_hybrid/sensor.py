@@ -204,6 +204,14 @@ SENSOR_DESCRIPTIONS: dict[str, VolcanoSensorEntityDescription] = {
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.SECONDS,
+        # Changes every second, and each change is a row in the database;
+        # AUTO_OFF_AT says the same without that.
+        entity_registry_enabled_default=False,
+    ),
+    VolcanoSensor.AUTO_OFF_AT: VolcanoSensorEntityDescription(
+        key=VolcanoSensor.AUTO_OFF_AT,
+        translation_key=VolcanoSensor.AUTO_OFF_AT,
+        device_class=SensorDeviceClass.TIMESTAMP,
     ),
     # The Crafty's other status words, undecoded like the Volcano's PRJ words.
     VolcanoSensor.SYSTEM_STATUS: VolcanoSensorEntityDescription(
@@ -315,6 +323,7 @@ SENSOR_KEYS: tuple[tuple[VolcanoSensor, bool], ...] = (
     (VolcanoSensor.LAST_FAULT, False),
     (VolcanoSensor.BATTERY, False),
     (VolcanoSensor.AUTO_OFF_COUNTDOWN, False),
+    (VolcanoSensor.AUTO_OFF_AT, False),
     (VolcanoSensor.SYSTEM_STATUS, False),
     (VolcanoSensor.BATTERY_STATUS1, False),
     (VolcanoSensor.BATTERY_STATUS2, False),

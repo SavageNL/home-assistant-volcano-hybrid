@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from homeassistant.components.number import (
@@ -20,6 +22,7 @@ from homeassistant.const import (
     STATE_OFF,
     STATE_ON,
 )
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.volcano_hybrid.volcano_ble import DeviceFamily
 
@@ -144,3 +147,25 @@ async def test_switches(
         SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: entity_id}, blocking=True
     )
     assert (key, True) in mock_volcano.commands
+
+
+@pytest.mark.parametrize("device_family", [DeviceFamily.VENTY], indirect=True, ids=str)
+async def test_auto_off_at_replaces_the_countdown(
+    hass: HomeAssistant, init_integration: MockConfigEntry, mock_volcano: FakeDevice
+) -> None:
+    """The moment is a timestamp; the countdown is disabled on a new install."""
+    mock_volcano.connected = True
+    data = mock_volcano.data
+    data.heater = True
+    with patch.object(
+        type(data), "auto_off_at", datetime(2026, 12, 28, 14, 32, tzinfo=UTC)
+    ):
+        mock_volcano.data_updated()
+        await hass.async_block_till_done()
+        assert _state(hass, "sensor", "auto_off_at") == "2026-12-28T14:32:00+00:00"
+
+    countdown = er.async_get(hass).async_get(
+        get_entity_id(hass, "sensor", "auto_off_countdown")
+    )
+    assert countdown is not None
+    assert countdown.disabled_by is er.RegistryEntryDisabler.INTEGRATION

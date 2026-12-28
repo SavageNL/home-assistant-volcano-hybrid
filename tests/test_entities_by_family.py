@@ -65,6 +65,7 @@ GOLDEN_ENTITIES: dict[DeviceFamily, dict[str, set[str]]] = {
         "sensor": {
             "battery",
             "auto_off_countdown",
+            "auto_off_at",
             "heat_time",
             "rssi",
             "connected_addr",
@@ -108,6 +109,7 @@ GOLDEN_ENTITIES: dict[DeviceFamily, dict[str, set[str]]] = {
         "sensor": {
             "battery",
             "auto_off_countdown",
+            "auto_off_at",
             "heater_mode",
             "heat_time",
             "charging_time",
@@ -143,6 +145,7 @@ GOLDEN_ENTITIES: dict[DeviceFamily, dict[str, set[str]]] = {
         "sensor": {
             "battery",
             "auto_off_countdown",
+            "auto_off_at",
             "heater_mode",
             "heat_time",
             "charging_time",

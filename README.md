@@ -80,7 +80,8 @@ Most of these are disabled by default; enable them under the device page in **Se
 
 A user has confirmed a Crafty+ reads and controls correctly (firmware V03.25); the original Crafty is untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. Entities:
 - Battery (sensor)
-- Auto off countdown (sensor)
+- Auto off at (sensor, when the heater switches off by itself; unknown while nothing counts down)
+- Auto off countdown (sensor, in seconds; disabled by default, it adds a database row every second)
 - Total heat time (sensor)
 - Ready (binary sensor, on once the target temperature is reached)
 - Heater running (binary sensor)
@@ -107,7 +108,8 @@ Below firmware V02.51 the Crafty does not expose its settings characteristics, s
 
 Experimental. A Venty has been seen connecting and reporting its state (firmware V01.11); its controls, and the Veazy altogether, are untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. That Venty reported no current temperature, so the thermostat shows none and *Ready* is what tells you it is at its target. Entities:
 - Battery (sensor)
-- Auto off countdown (sensor)
+- Auto off at (sensor, when the heater switches off by itself; unknown while nothing counts down)
+- Auto off countdown (sensor, in seconds; disabled by default, it adds a database row every second)
 - Heater mode (sensor)
 - Total heat time and Total charging time (sensors)
 - Colour (sensor, Veazy only)

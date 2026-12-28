@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 import time
 from collections import deque
+from datetime import UTC, datetime
 from typing import ClassVar
 
+from .auto_off import AutoOffClock
 from .const import (
     PORTABLE_MAX_READING,
     PORTABLE_MAX_TEMP,
@@ -71,6 +73,7 @@ _SHARED_CAPABILITIES = frozenset(
         VolcanoSensor.AUTO_CONNECT,
         VolcanoSensor.BATTERY,
         VolcanoSensor.AUTO_OFF_COUNTDOWN,
+        VolcanoSensor.AUTO_OFF_AT,
         VolcanoSensor.HEATER_MODE,
         VolcanoSensor.HEAT_TIME,
         VolcanoSensor.CHARGING_TIME,
@@ -121,6 +124,7 @@ class QvapData(DeviceData):
         self.superboost_temp: int | None = None
         self.heater_mode: int | None = None
         self.auto_off_countdown: int | None = None
+        self._auto_off = AutoOffClock()
         self.showing_celsius: bool | None = None
         self.charge_optimization: bool | None = None
         self.charge_limit: bool | None = None
@@ -152,6 +156,18 @@ class QvapData(DeviceData):
         if frame[0] == CMD_STATUS and frame != self.latest_frames.get(CMD_STATUS):
             self.status_history.append((time.monotonic(), frame))
         self.latest_frames[frame[0]] = frame
+
+    @property
+    def auto_off_at(self) -> datetime | None:
+        """When the heater switches off by itself; None while nothing counts down."""
+        return self._auto_off.ends_at
+
+    def _update_auto_off(self) -> None:
+        self._auto_off.update(
+            self.auto_off_countdown,
+            heating=self.heater is True,
+            now=datetime.now(UTC),
+        )
 
     @property
     def boost_mode(self) -> bool | None:
@@ -229,6 +245,7 @@ class QvapData(DeviceData):
         self.auto_off_countdown = status.countdown
         self.heater_mode = status.heater_mode
         self.heater = status.heater_mode != HEATER_MODE_OFF
+        self._update_auto_off()
         self.charging = status.charging
         bits = status.settings
         self.showing_celsius = not bits & BIT_FAHRENHEIT
