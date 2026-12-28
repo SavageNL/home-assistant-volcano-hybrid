@@ -18,6 +18,7 @@ from .data import DeviceData, VolcanoHybridDataStatusProvider
 MASK_PRJSTAT_CRAFTY_ACTIVE = 0x0010
 MASK_PRJSTAT_BOOST_MODE_ENABLED = 0x0020
 MASK_PRJSTAT_SUPERBOOST_MODE_ENABLED = 0x0040
+MASK_PRJSTAT_READY = 0x0100
 MASK_PRJSTAT_ERROR = 0x2008
 MASK_PRJSTAT_NEEDS_FACTORY_RESET = 0x8000
 # PRJSTAT2 (spec §4.2) - bits 0 and 1 are *disable* bits
@@ -129,6 +130,8 @@ class CraftyData(DeviceData):
         # Raw words, kept for diagnostics like the Volcano's registers.
         self.prj1: int | None = None
         self.prj2: int | None = None
+        # Whether PRJSTAT1 ever showed its ready bit; older firmware may not.
+        self.ready_bit_seen = False
         self.system_status: int | None = None
         self.battery_status1: int | None = None
         self.battery_status2: int | None = None
@@ -195,6 +198,9 @@ class CraftyData(DeviceData):
         self.boost_mode = bool(word & MASK_PRJSTAT_BOOST_MODE_ENABLED)
         self.superboost_mode = bool(word & MASK_PRJSTAT_SUPERBOOST_MODE_ENABLED)
         self.needs_factory_reset = bool(word & MASK_PRJSTAT_NEEDS_FACTORY_RESET)
+        if word & MASK_PRJSTAT_READY:
+            self.ready_bit_seen = True
+        self._update_at_temperature()
         self.apply_status_words()
 
     def apply_prj2(self, word: int) -> None:
@@ -202,9 +208,22 @@ class CraftyData(DeviceData):
         self.prj2 = word
         self.vibration = not word & MASK_PRJSTAT2_DISABLE_VIBRATION
         self.charge_led = not word & MASK_PRJSTAT2_DISABLE_CHARGELED
-        self.at_temperature = bool(word & MASK_PRJSTAT2_SET_TEMP_REACHED)
         self.find_mode = bool(word & MASK_PRJSTAT2_FIND_DEVICE)
         self.permanent_bluetooth = bool(word & MASK_PRJSTAT2_PERMANENT_BLUETOOTH)
+        self._update_at_temperature()
+
+    def _update_at_temperature(self) -> None:
+        """
+        Pick the word that says the device is at temperature (spec §4.1, §4.2).
+
+        PRJSTAT1 bit 8 holds while it is; the PRJSTAT2 bit the vendor app uses
+        was seen to clear again within seconds. That one only counts on a device
+        that never showed the other.
+        """
+        if self.ready_bit_seen:
+            self.at_temperature = bool((self.prj1 or 0) & MASK_PRJSTAT_READY)
+        elif self.prj2 is not None:
+            self.at_temperature = bool(self.prj2 & MASK_PRJSTAT2_SET_TEMP_REACHED)
 
     def apply_status_words(self) -> None:
         """Combine the app's 'contact support' masks (spec §4.3)."""

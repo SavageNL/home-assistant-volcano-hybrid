@@ -24,6 +24,14 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
 
 ### Fixed
 
+- Crafty: **Ready** went off again a few seconds after the device reached its
+  target, as seen on a Crafty+ with firmware V04.26. It now stays on while the
+  device holds its temperature. A device that does not report this keeps
+  working as before.
+- Crafty: setting the target temperature no longer puts back an old boost
+  temperature when the boost was changed outside Home Assistant.
+- Crafty+: changing a setting such as vibration while **Find device** is
+  buzzing no longer makes it start over.
 - Venty and Veazy: **Wait for temperature** always ran into its timeout on a
   device that reports no current temperature, as a Venty on firmware V01.11
   turned out to do (#112), and the thermostat never showed *Heating*. Both now

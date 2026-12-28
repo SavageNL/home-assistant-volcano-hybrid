@@ -248,6 +248,22 @@ async def test_target_write_rewrites_the_boost() -> None:
     assert device.data.set_temp_write == 190
 
 
+async def test_target_write_keeps_a_boost_changed_on_the_device() -> None:
+    """The boost is read again first: it does not notify (spec §3.2)."""
+    values = crafty_plus_values()
+    client = FakeBleakClient(values)
+    device = await connect(client)
+    client.written.clear()
+    values[CHAR_BOOST_TEMP] = u16(80)
+
+    assert await device.async_set_target_temperature(190)
+    assert client.written == [
+        (CHAR_TARGET_TEMP, u16(1900)),
+        (CHAR_BOOST_TEMP, u16(80)),
+    ]
+    assert device.data.boost_temp == 8
+
+
 async def test_auto_off_write_is_preceded_by_the_security_code() -> None:
     """The auto-off setting needs code 815 written first (spec §5.2)."""
     client = FakeBleakClient(crafty_plus_values())
@@ -313,6 +329,24 @@ async def test_find_device_needs_a_crafty_plus() -> None:
     device = await connect(FakeBleakClient(values))
     with pytest.raises(UnsupportedCommandError):
         await device.async_find_device()
+
+
+async def test_a_setting_does_not_restart_find_device() -> None:
+    """The find bit is left out of other PRJSTAT2 writes (spec §4.2)."""
+    values = crafty_plus_values()
+    values[CHAR_PRJSTAT2] = u16(0x1004 | 0x0008)
+    client = FakeBleakClient(values)
+    device = await connect(client)
+    assert device.data.find_mode is True
+    client.written.clear()
+    values[CHAR_PRJSTAT2] = u16(0x1004 | 0x0001)
+
+    assert await device.async_set_vibration(False)
+    assert client.written == [(CHAR_PRJSTAT2, u16(0x1004 | 0x0001))]
+
+    client.written.clear()
+    assert await device.async_find_device()
+    assert client.written == [(CHAR_PRJSTAT2, u16(0x1004 | 0x0001 | 0x0008))]
 
 
 async def test_pending_writes_are_dropped_when_the_device_is_off() -> None:

@@ -109,7 +109,9 @@ anything for it. Compare the Venty, which has a unit bit (see `VENTY_BLE_SPEC.md
 The app's `writeSollTemperatureCrafty` writes `00000021` and then **immediately rewrites
 `00000031` with the current boost value** (CONFIRMED). Why is not stated; the most likely
 reason is that the firmware re-derives or clears the boost when the base target changes
-(SPECULATIVE). A client that wants the boost preserved should do the same.
+(SPECULATIVE). A client that wants the boost preserved should do the same. The boost does not
+notify (§7), so read it right before the target write: re-writing a value from the last connect
+would undo a change made since.
 
 ---
 
@@ -134,6 +136,7 @@ reason is that the firmware re-derives or clears the boost when the base target 
 | 4 | `0x0010` | **Heater active** (`MASK_PRJSTAT_CRAFTY_ACTIVE`). Drives the app's "device on" state | CONFIRMED |
 | 5 | `0x0020` | Boost mode enabled | CONFIRMED |
 | 6 | `0x0040` | Superboost mode enabled | CONFIRMED |
+| 8 | `0x0100` | **At temperature** — set at the target and held while there, see below | STRONG (not in the app; seen on hardware by snb-ble, §8) |
 | 3, 13 | `0x2008` | **Error** — the app flags `deviceHasErrors` and asks the user to contact support | CONFIRMED (that they are errors; not what they mean) |
 | 15 | `0x8000` | "Please perform factory reset by pressing the power button for 10s" | CONFIRMED |
 
@@ -143,7 +146,13 @@ app only *reads* bits 5/6. There is no BLE write that enables boost on the Craft
 boost` for boost and `target + boost + 15` for superboost (STRONG — the app's
 `setShowSollTempMobile` uses a hard-coded `superBoostVal = 15` for the Crafty).
 
-Everything the app knows about PRJSTAT1 is the five masks above; all other bits are
+Bit 8 is not in the app. snb-ble's author watched it on a Crafty+ on `V04.26`: it was set at
+179.1 °C of a 180 °C target and held, while PRJSTAT2 bit 2 cleared again 2.4 s later. Whether
+older firmware has it is unknown (the `V03.25` downloads of §9 were taken with the heater off).
+A client should therefore go by bit 8 once the device has shown it, and by PRJSTAT2 bit 2 until
+then.
+
+Everything the app knows about PRJSTAT1 is the other masks above; all remaining bits are
 undecoded.
 
 ### 4.2 PRJSTAT2 — `000001c3`
@@ -157,7 +166,7 @@ the register after every write to refresh its copy.
 |---|---|---|---|---|
 | 0 | `0x0001` | Vibration **disabled** | 1 = off | CONFIRMED |
 | 1 | `0x0002` | Charge LED **disabled** | 1 = off | CONFIRMED |
-| 2 | `0x0004` | **Setpoint reached** | 1 = at temperature | CONFIRMED (read-only in practice) |
+| 2 | `0x0004` | **Setpoint reached** | 1 = at temperature, but may clear within seconds (§4.1) | CONFIRMED (read-only in practice) |
 | 3 | `0x0008` | "Find my Crafty" — the device buzzes for 30 s | 1 = signalling; clears itself | CONFIRMED |
 | 12 | `0x1000` | **Permanent Bluetooth** — Bluetooth stays on while the device is idle or off | 1 = BT stays on | CONFIRMED |
 
@@ -168,6 +177,10 @@ connect at any time"), and the *Analysis* text for a set bit is "Automatic shutd
 Bluetooth is active at all time". A Crafty+ owner confirmed it on hardware (#108). Up to
 1.2.0-alpha1 the integration followed the mask name and called its switch *Automatic Bluetooth
 shutdown*, with the meaning inverted; the bit it wrote was always the right one.
+
+Because the whole word is written back, a settings change within the 30 s of bit 3 would set
+that bit again and restart the buzzing (reported and fixed in JustBeanie/hass-volcano-hybrid).
+Leave bit 3 out of every write but the find command itself.
 
 Bit 2 is the device's own "ready" signal, the equivalent of Volcano PRJSTAT1 bit 10. The app
 colours the temperature green on it and shows the auto-off countdown only while it is set.
@@ -341,6 +354,9 @@ write-confirmation race exists (STRONG).
 - **[sasquatch-jr/VapeLog](https://github.com/sasquatch-jr/VapeLog)** (`VapeLog/Vape.m`) —
   iOS client; the independent second source for the §4.4 characteristics, including the
   charger status value `2`.
+- **[lorek123/snb-ble](https://github.com/lorek123/snb-ble)** 0.1.25 — Python library; source of
+  PRJSTAT1 bit 8 (§4.1), observed on a Crafty+ on `V04.26`. Its changelog credits
+  andrzejdus/glow with finding the same bit.
 
 No firmware image was decompiled for this document, so there is nothing here at the
 STRONG-by-disassembly level that `VOLCANO_BLE_SPEC.md` has for the Volcano's registers.

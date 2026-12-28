@@ -135,9 +135,7 @@ class CraftyDevice(StorzBickelDevice):
                 subscribe=True,
             ),
             self._async_read_target(),
-            self._async_read_and_subscribe(
-                SERVICE_CONTROL, CHAR_BOOST_TEMP, self._parse_boost, subscribe=False
-            ),
+            self._async_read_boost(),
             self._async_read_and_subscribe(
                 SERVICE_CONTROL, CHAR_BATTERY, self._parse_battery, subscribe=True
             ),
@@ -249,6 +247,11 @@ class CraftyDevice(StorzBickelDevice):
             SERVICE_STATUS, CHAR_PRJSTAT1, self._parse_prjstat1, subscribe=subscribe
         )
 
+    async def _async_read_boost(self) -> None:
+        await self._async_read_and_subscribe(
+            SERVICE_CONTROL, CHAR_BOOST_TEMP, self._parse_boost, subscribe=False
+        )
+
     async def _async_read_target(self) -> None:
         await self._async_read_and_subscribe(
             SERVICE_CONTROL, CHAR_TARGET_TEMP, self._parse_target, subscribe=False
@@ -337,11 +340,18 @@ class CraftyDevice(StorzBickelDevice):
 
     async def async_set_target_temperature(self, target: float) -> bool:
         """Write the target, then re-write the boost as the vendor app does."""
+
+        async def _write_target() -> bool:
+            # The boost does not notify: read it now, or the re-write below
+            # would undo a change made on the device since (spec §3.2).
+            await self._async_read_boost()
+            return await self._write_gatt(
+                SERVICE_CONTROL, CHAR_TARGET_TEMP, _to_u16(int(target) * 10)
+            )
+
         self.data.set_temp_write = int(target)
         written = await self._async_send_pending(
-            self._write_gatt(
-                SERVICE_CONTROL, CHAR_TARGET_TEMP, _to_u16(int(target) * 10)
-            ),
+            _write_target(),
             lambda: self.data.discard_set_temp_write(int(target)),
         )
         if written and self.data.boost_temp is not None:
@@ -400,7 +410,10 @@ class CraftyDevice(StorzBickelDevice):
         """
         if self.data.prj2 is None:
             return False
-        word = (self.data.prj2 | mask) if set_bit else (self.data.prj2 & ~mask)
+        # Setting the find bit again would restart the 30 s of buzzing, so it is
+        # never carried over from the last reading (spec §4.2).
+        current = self.data.prj2 & ~MASK_PRJSTAT2_FIND_DEVICE
+        word = (current | mask) if set_bit else (current & ~mask)
         if not await self._write_gatt(SERVICE_STATUS, CHAR_PRJSTAT2, _to_u16(word)):
             return False
 
