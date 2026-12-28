@@ -41,7 +41,7 @@ def test_apply_status_on_a_venty() -> None:
     data: VentyData = FakeDevice(DeviceFamily.VENTY).data
     data.apply_status(_status())
     assert data.current_temp == 184
-    assert data.set_temp == 186
+    assert data.set_temp == 176  # 186 with the boost of 10 in it
     assert data.boost_temp == 10
     assert data.superboost_temp == 20
     assert data.battery == 85
@@ -104,7 +104,7 @@ def test_setpoint_bit_stands_in_for_a_missing_reading(raw: int) -> None:
 def test_a_reading_wins_over_the_setpoint_bit() -> None:
     """With a current temperature the bit, which can be stale, is not used."""
     data: VentyData = FakeDevice(DeviceFamily.VENTY).data
-    data.apply_status(_status())
+    data.apply_status(_status(heater_mode=1))
     assert data.at_temperature is True
     assert data.is_heating is True
     assert data.reached_without_reading is False
@@ -229,3 +229,29 @@ def test_auto_off_at_follows_the_countdown() -> None:
     assert data.auto_off_at is not None
     data.apply_status(_status(countdown=0, heater_mode=0))
     assert data.auto_off_at is None
+
+
+def test_a_boost_leaves_the_target_alone() -> None:
+    """The device adds the boost to the target it reports (spec §2.5)."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    data.apply_status(_status(target_temp=188, boost=5, heater_mode=1))
+    assert data.set_temp == 188
+    data.apply_status(_status(target_temp=193, boost=5, heater_mode=2))
+    assert data.set_temp == 188
+    # Moved with the buttons during the boost.
+    data.apply_status(_status(target_temp=195, boost=5, heater_mode=2))
+    assert data.set_temp == 190
+    data.apply_status(_status(target_temp=190, boost=5, heater_mode=1))
+    assert data.set_temp == 190
+
+
+def test_a_boosted_target_that_cannot_be_worked_out() -> None:
+    """In superboost, or cut off at the top, the last known target stands."""
+    data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    data.apply_status(_status(target_temp=208, boost=5, heater_mode=3))
+    assert data.set_temp == 208  # nothing better is known yet
+    data.apply_status(_status(target_temp=207, boost=5, heater_mode=1))
+    data.apply_status(_status(target_temp=210, boost=5, heater_mode=2))
+    assert data.set_temp == 207
+    data.apply_status(_status(target_temp=209, boost=5, heater_mode=3))
+    assert data.set_temp == 207

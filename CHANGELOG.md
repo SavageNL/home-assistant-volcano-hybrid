@@ -45,6 +45,9 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
   device that reports no current temperature, as a Venty on firmware V01.11
   turned out to do (#112), and the thermostat never showed *Heating*. Both now
   go by the device's own "setpoint reached" signal when there is no reading.
+- Venty and Veazy: the thermostat's target no longer jumps up while the device
+  is boosting, and a boost no longer ends **Wait for temperature** as if you
+  had changed the target.
 
 ## [1.2.1] - 2026-12-21
 

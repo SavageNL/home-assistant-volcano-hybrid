@@ -320,7 +320,9 @@ from reactive-volcano-app, which adds it; the vendor app's own arithmetic is inc
 superboost adds — `superboost` alone, or `boost + superboost` — is SPECULATIVE; the two
 community projects disagree with the vendor app's arithmetic and with each other. Report the
 three raw values and the mode rather than a computed effective temperature until this is
-observed.
+observed. The integration shows the base target: it subtracts the boost in boost mode, and
+holds the last known target in superboost and at the 210 °C limit. It sends an unconfirmed
+target again only after the boost.
 
 ---
 

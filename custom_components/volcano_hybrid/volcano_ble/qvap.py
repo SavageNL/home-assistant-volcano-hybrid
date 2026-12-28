@@ -370,8 +370,11 @@ class QvapDevice(StorzBickelDevice):
                 and (on := self.data.heater_write) is not None
             ):
                 await self.async_set_heater(on)
+            # What a boosting device makes of a target is unknown, so it may never
+            # confirm this one; sending it again waits until the boost is over.
             if (
                 self.data.set_temp_needs_write
+                and not self.data.is_boosting
                 and (target := self.data.set_temp_write) is not None
             ):
                 await self.async_set_target_temperature(target)
