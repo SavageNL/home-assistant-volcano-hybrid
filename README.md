@@ -106,7 +106,7 @@ Below firmware V02.51 the Crafty does not expose its settings characteristics, s
 <details>
 <summary><b>Venty / Veazy: every entity</b></summary>
 
-Experimental. A Venty has been seen connecting and reporting its state (firmware V01.11); its controls, and the Veazy altogether, are untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. That Venty reported no current temperature, so the thermostat shows none and *Ready* is what tells you it is at its target. Entities:
+Experimental. A Venty has been seen connecting and reporting its state (firmware V01.11 and V01.13); its controls, and the Veazy altogether, are untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. That Venty reported no current temperature, so the thermostat shows none and *Ready* is what tells you it is at its target. Entities:
 - Battery (sensor)
 - Auto off at (sensor, when the heater switches off by itself; unknown while nothing counts down)
 - Auto off countdown (sensor, in seconds; disabled by default, it adds a database row every second)

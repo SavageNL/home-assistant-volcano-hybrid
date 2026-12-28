@@ -5,7 +5,7 @@ Energy. The vendor calls this protocol family *Qvap* in its code and the two dev
 it entirely; the few places they differ are called out. Written up the same way as
 [`VOLCANO_BLE_SPEC.md`](VOLCANO_BLE_SPEC.md) and [`CRAFTY_BLE_SPEC.md`](CRAFTY_BLE_SPEC.md).
 
-This is a **desk decode**, checked against one diagnostics download from a real Venty (§2.4).
+This is a **desk decode**, checked against diagnostics downloads from one real Venty (§2.4, §2.5).
 Nobody involved in this integration owns either device; every claim carries a tag saying
 where it came from.
 
@@ -142,19 +142,38 @@ recorded in snb-ble 0.1.25), for example
 ```
 
 That is 16 bytes: target 180 °C, heater on, no settings2. It fits the download above. That
-these devices never report a current temperature is therefore STRONG for the Venty on V01.11;
-other firmware and the Veazy have not been seen. Our own raw frames are still to confirm it:
-the diagnostics carry them from 1.2.2 on.
+these devices never report a current temperature is therefore STRONG for the Venty on V01.11.
+**Confirmed on V01.13** by our own raw frames: all 259 status frames in the later downloads
+in issue #112 have `0x8000` there, while heating up, at the target and in boost. The Veazy
+has not been seen.
 
 Without a reading a client has only settings bit 1 to tell whether the device is at its
-target. How quickly that bit clears after a new target or a heater start, and whether small
-increases clear it at all (on the Volcano they do not), is unknown (§7), so the integration
-wants it to hold for 5 s before it ends a wait.
+target, and that bit is a poor stand-in after a target increase (§2.5). The integration wants
+it to hold for 5 s before it ends a wait, which does not help against a bit that never clears.
 
 The same download bears out the `0x02` string decode (`V01.11`, `B01.11`), replies to
 `0x01`, `0x02`, `0x04`, `0x05`, `0x06` and `0x1D`, and the control characteristic taking both
 write types. Its `0x01` reply carried no settings2, so it was shorter than 17 bytes. No
 write was observed.
+
+### 2.5 What a heat-up, target changes and a boost look like
+
+From the `0x01` frames of one Venty on V01.13 (issue #112), covering six minutes, all changes
+made on the device:
+
+- **Setpoint reached** (settings bit 1) was clear during the heat-up and set at its end. It
+  then stayed set for good: through an increase from 188 to 200 °C in steps of at most 4 °C
+  between two frames, and through the 5 °C jump of a boost. Whether one large increase, a
+  target written over Bluetooth, or off/on clears it is unknown.
+- **Auto-off countdown** (bytes 9–10) stood still at 119 during the heat-up, counted down
+  once a second after it, and went back to 119 on every target change and on the start of a
+  boost, but not on its end. It also went back to 119 at other moments and then held for a
+  few seconds, presumably while the owner was drawing.
+- **Target** (bytes 4–5) *includes the boost* while the heater mode is `2`: it went from 188
+  to 193 °C, with a boost offset of 5, in the same frame as the mode went from `1` to `2`,
+  and back to 188 with the mode. One boost was seen, and no superboost.
+
+These frames were 18 bytes long, settings2 included.
 
 ---
 
@@ -295,8 +314,9 @@ SPECULATIVE. A client should skip 6 and 9.
 | Colour index (`0x05` byte 18) | ignored | decoded |
 
 Limits used by the app (CONFIRMED): target 40–210 °C, boost and superboost offsets 1–99 °C,
-brightness 1–9. The **effective** target in boost mode is `target + boost` (STRONG —
-reactive-volcano-app; the vendor app's own arithmetic for the Venty is inconsistent). What
+brightness 1–9. In boost mode the reported target **already is** the effective one, `base
+target + boost` (seen on a Venty on V01.13, §2.5): do not add the boost again. This differs
+from reactive-volcano-app, which adds it; the vendor app's own arithmetic is inconsistent. What
 superboost adds — `superboost` alone, or `boost + superboost` — is SPECULATIVE; the two
 community projects disagree with the vendor app's arithmetic and with each other. Report the
 three raw values and the mode rather than a computed effective temperature until this is
@@ -325,9 +345,11 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 2. Mask `0x10` (auto-off countdown write) and heater modes `2`/`3` over BLE (§2.2).
 3. What superboost adds to the target (§5). Read `0x01` in each mode with known offsets.
 4. Frame bytes 12, 18, 19 of `0x01`, and 8–10 of `0x02`.
-5. Whether bytes 2–3 of `0x01` hold `0x8000` on other firmware and on the Veazy (§2.4), and
-   when settings bit 1 clears: do a heat-up, a small and a large target increase, and off/on
-   again, then download the diagnostics within five minutes. `frames.status_history` in it
+5. Whether the Veazy also has `0x8000` in bytes 2–3 of `0x01` (§2.4), and on both devices
+   whether settings bit 1 clears on one large target increase written over Bluetooth, and on
+   off/on (§2.5): do those, then download the diagnostics within five minutes. What a target
+   written during a boost sets, the base or the effective one, shows up the same way.
+   `frames.status_history` in it
    holds every changed `0x01` frame, raw, with how many seconds before the download it was
    first seen.
 6. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
