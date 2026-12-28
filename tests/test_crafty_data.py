@@ -12,6 +12,7 @@ from custom_components.volcano_hybrid.volcano_ble.crafty_data import (
     MASK_PRJSTAT2_SET_TEMP_REACHED,
     MASK_PRJSTAT_BOOST_MODE_ENABLED,
     MASK_PRJSTAT_CRAFTY_ACTIVE,
+    MASK_PRJSTAT_READY,
     CraftyData,
     decode_target,
     parse_crafty_firmware,
@@ -92,6 +93,31 @@ def test_prj2_polarity() -> None:
     assert data.charge_led is True
     assert data.find_mode is True
     assert data.permanent_bluetooth is True
+
+
+def test_ready_follows_the_bit_that_holds() -> None:
+    """PRJSTAT1 bit 8 decides once seen; the PRJSTAT2 bit only pulses (§4.1)."""
+    data = _data()
+    data.apply_prj1(MASK_PRJSTAT_CRAFTY_ACTIVE)
+    assert data.at_temperature is None
+
+    # Until the ready bit shows, the vendor app's bit is all there is.
+    data.apply_prj2(MASK_PRJSTAT2_SET_TEMP_REACHED)
+    assert data.at_temperature is True
+    data.apply_prj2(0)
+    assert data.at_temperature is False
+
+    data.apply_prj1(MASK_PRJSTAT_CRAFTY_ACTIVE | MASK_PRJSTAT_READY)
+    assert data.at_temperature is True
+    data.apply_prj2(MASK_PRJSTAT2_SET_TEMP_REACHED)
+    data.apply_prj2(0)
+    assert data.at_temperature is True
+
+    # From then on it also decides when the device is not there.
+    data.apply_prj1(MASK_PRJSTAT_CRAFTY_ACTIVE)
+    assert data.at_temperature is False
+    data.apply_prj2(MASK_PRJSTAT2_SET_TEMP_REACHED)
+    assert data.at_temperature is False
 
 
 def test_status_words_raise_error() -> None:
