@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import time
+from collections import deque
 from typing import ClassVar
 
 from .const import (
@@ -22,6 +24,11 @@ from .qvap_frames import (
     BIT_FAHRENHEIT,
     BIT_SETPOINT_REACHED,
     BIT_TARGET_CHANGED,
+    CMD_ADVERTISING,
+    CMD_FIRMWARE,
+    CMD_SETTINGS,
+    CMD_STATUS,
+    CMD_USAGE,
     HEATER_MODE_BOOST,
     HEATER_MODE_OFF,
     HEATER_MODE_SUPERBOOST,
@@ -38,6 +45,15 @@ COLOR_OPTIONS = ["black", "blue", "pink", "orange"]
 _COLOR_BY_INDEX = {2: "blue", 3: "pink", 4: "orange"}
 # The vendor app reads major/minor out of `V01.13` with `(\d+)\.?(\d+)$`.
 _FIRMWARE = re.compile(r"(\d+)\.?(\d+)$")
+
+# Raw frames kept for the diagnostics download. Never CMD_IDENTITY: it holds the
+# serial, and in the device's special mode a chip UID (spec §3.3).
+_RECORDED_COMMANDS = frozenset(
+    {CMD_STATUS, CMD_FIRMWARE, CMD_USAGE, CMD_SETTINGS, CMD_ADVERTISING}
+)
+# Only changed status frames are kept, so at one poll a second this is at least
+# five minutes: enough for a heat-up and a few target changes.
+STATUS_HISTORY_LENGTH = 300
 
 _SHARED_CAPABILITIES = frozenset(
     {
@@ -122,6 +138,20 @@ class QvapData(DeviceData):
         self.invalid_application: bool | None = None
         self.invalid_bootloader: bool | None = None
         self.find_mode: bool | None = None
+        # The last raw frame per command, and each changed status frame with the
+        # time.monotonic() it was first seen at.
+        self.latest_frames: dict[int, bytes] = {}
+        self.status_history: deque[tuple[float, bytes]] = deque(
+            maxlen=STATUS_HISTORY_LENGTH
+        )
+
+    def record_frame(self, frame: bytes) -> None:
+        """Keep a raw frame for the diagnostics, malformed ones included."""
+        if not frame or frame[0] not in _RECORDED_COMMANDS:
+            return
+        if frame[0] == CMD_STATUS and frame != self.latest_frames.get(CMD_STATUS):
+            self.status_history.append((time.monotonic(), frame))
+        self.latest_frames[frame[0]] = frame
 
     @property
     def boost_mode(self) -> bool | None:

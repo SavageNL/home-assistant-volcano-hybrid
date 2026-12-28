@@ -15,6 +15,13 @@ This file starts at 1.0.4. Releases up to and including 1.0.3 are only on the
 
 ## [Unreleased]
 
+### Added
+
+- Venty and Veazy: the diagnostics download now includes the raw frames the
+  device sent, with the last few minutes of status changes, so a report can
+  show what the integration does not decode yet. The frame that holds the
+  serial number is left out.
+
 ### Fixed
 
 - Venty and Veazy: **Wait for temperature** always ran into its timeout on a

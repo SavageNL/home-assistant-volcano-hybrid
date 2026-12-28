@@ -210,6 +210,7 @@ class QvapDevice(StorzBickelDevice):
 
     async def _on_notify(self, _: object, data: bytearray) -> None:
         frame = bytes(data)
+        self.data.record_frame(frame)
         try:
             self._apply_frame(frame)
         except ValueError as err:

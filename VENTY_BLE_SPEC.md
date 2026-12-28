@@ -314,8 +314,10 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 2. Mask `0x10` (auto-off countdown write) and heater modes `2`/`3` over BLE (§2.2).
 3. What superboost adds to the target (§5). Read `0x01` in each mode with known offsets.
 4. Frame bytes 12, 18, 19 of `0x01`, and 8–10 of `0x02`.
-5. What bytes 2–3 of `0x01` hold (§2.4), and when settings bit 1 clears: log raw `0x01`
-   frames through a heat-up, a small and a large target increase, and off/on again.
+5. What bytes 2–3 of `0x01` hold (§2.4), and when settings bit 1 clears: do a heat-up, a
+   small and a large target increase, and off/on again, then download the diagnostics within
+   five minutes. `frames.status_history` in it holds every changed `0x01` frame, raw, with
+   how many seconds before the download it was first seen.
 6. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
    Bluetooth matcher can use it.
 
