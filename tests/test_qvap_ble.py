@@ -670,3 +670,24 @@ async def test_failed_heater_write_is_not_left_pending() -> None:
     assert device.data.heater_write is None
     assert device.data.set_temp_write is None
     assert not device.data.is_assumed
+
+
+async def test_pending_target_is_not_replayed_during_a_boost() -> None:
+    """A target the boosting device does not confirm is sent again afterwards."""
+    device, simulated = await connect()
+    simulated.status[11] = 2
+    # The simulated device takes 200 as the boosted target, so not as 200.
+    await device.async_set_target_temperature(200)
+    assert device.data.set_temp == 190
+    assert device.data.set_temp_state == 200
+    simulated.sent.clear()
+    await device._async_try_ensure_written_values()  # noqa: SLF001
+    assert simulated.sent == []
+
+    simulated.status[11] = 1
+    simulated.status[4:6] = (1900).to_bytes(2, "little")
+    await device._async_poll_once()  # noqa: SLF001
+    await device._async_try_ensure_written_values()  # noqa: SLF001
+    assert f.build_target_write(200) in simulated.sent
+    assert device.data.set_temp == 200
+    assert not device.data.is_assumed

@@ -184,6 +184,27 @@ class QvapData(DeviceData):
         return self.heater_mode == HEATER_MODE_SUPERBOOST
 
     @property
+    def is_boosting(self) -> bool:
+        """Whether the reported target is a boosted one (spec §2.5)."""
+        return self.heater_mode in (HEATER_MODE_BOOST, HEATER_MODE_SUPERBOOST)
+
+    def _base_target(self, status: QvapStatus) -> int:
+        """
+        Work out the target without the boost the device adds to it (spec §2.5).
+
+        What superboost adds is unknown, and a target at the top of the range
+        may have been cut off there; the last known target stands then.
+        """
+        reported = status.target_temp
+        if not self.is_boosting:
+            return reported
+        if self.set_temp is not None and (
+            self.superboost_mode or reported >= self.MAX_TEMP
+        ):
+            return self.set_temp
+        return reported if self.superboost_mode else reported - status.boost
+
+    @property
     def heater_mode_name(self) -> str | None:
         """The heater mode as an enum state."""
         if self.heater_mode is None or self.heater_mode >= len(HEATER_MODE_OPTIONS):
@@ -238,12 +259,12 @@ class QvapData(DeviceData):
     def apply_status(self, status: QvapStatus) -> None:
         """Take over a command-0x01 reply (spec §2.1, §2.3)."""
         self.current_temp = status.current_temp
-        self.set_temp = status.target_temp
         self.boost_temp = status.boost
         self.superboost_temp = status.superboost
         self.battery = status.battery
         self.auto_off_countdown = status.countdown
         self.heater_mode = status.heater_mode
+        self.set_temp = self._base_target(status)
         self.heater = status.heater_mode != HEATER_MODE_OFF
         self._update_auto_off()
         self.charging = status.charging
