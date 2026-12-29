@@ -192,8 +192,9 @@ class QvapData(DeviceData):
         """
         Work out the target without the boost the device adds to it (spec §2.5).
 
-        What superboost adds is unknown, and a target at the top of the range
-        may have been cut off there; the last known target stands then.
+        Superboost adds both offsets, but was only seen entered from a boost, and
+        a target at the top of the range may have been cut off there; the last
+        known target, if any, stands then.
         """
         reported = status.target_temp
         if not self.is_boosting:
@@ -202,7 +203,8 @@ class QvapData(DeviceData):
             self.superboost_mode or reported >= self.MAX_TEMP
         ):
             return self.set_temp
-        return reported if self.superboost_mode else reported - status.boost
+        base = reported - status.boost
+        return base - status.superboost if self.superboost_mode else base
 
     @property
     def heater_mode_name(self) -> str | None:

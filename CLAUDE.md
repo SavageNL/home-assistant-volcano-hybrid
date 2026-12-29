@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A HACS custom integration for Home Assistant that controls Storz & Bickel vaporizers over Bluetooth LE: the Volcano Hybrid, Crafty / Crafty+, Venty and Veazy (the latter three are untested on hardware). It targets the platinum tier of Home Assistant's integration quality scale and `custom_components/volcano_hybrid/quality_scale.yaml` tracks the status of every rule, but it deliberately does not declare `quality_scale` in the manifest: the tier is awarded by the HA core team to core integrations, so a custom integration stating one would be claiming a rating nobody granted. Treat the scale as the standard to hold the code to — changes should not regress any rule (strict typing, full config-flow test coverage, `PARALLEL_UPDATES` in every platform, translated exceptions, etc.).
+A HACS custom integration for Home Assistant that controls Storz & Bickel vaporizers over Bluetooth LE: the Volcano Hybrid, Crafty / Crafty+, Venty and Veazy (the latter three are untested or only partly tested on hardware). It targets the platinum tier of Home Assistant's integration quality scale and `custom_components/volcano_hybrid/quality_scale.yaml` tracks the status of every rule, but it deliberately does not declare `quality_scale` in the manifest: the tier is awarded by the HA core team to core integrations, so a custom integration stating one would be claiming a rating nobody granted. Treat the scale as the standard to hold the code to — changes should not regress any rule (strict typing, full config-flow test coverage, `PARALLEL_UPDATES` in every platform, translated exceptions, etc.).
 
 ## Commands
 
@@ -73,7 +73,7 @@ Three protocol references live in the repo root, one per protocol:
 - `CRAFTY_BLE_SPEC.md` — the Crafty and Crafty+, decoded from the vendor web app.
 - `VENTY_BLE_SPEC.md` — the Qvap protocol spoken by the Venty and Veazy (framed commands, polled rather than pushed).
 
-Keep them in sync when the protocol layer learns something new about a device, and cite their confidence tags — CONFIRMED / STRONG / SPECULATIVE — rather than promoting a guess. `tests/test_spec_traceability.py` fails when a UUID or mask in `crafty.py`, `crafty_data.py`, `qvap.py` or `qvap_frames.py` is missing from the spec it implements. Only CONFIRMED / STRONG features are exposed as entities. The original Crafty and the Veazy are untested on hardware, and of the Venty only reading has been seen working; say so in the README and CHANGELOG until that changes.
+Keep them in sync when the protocol layer learns something new about a device, and cite their confidence tags — CONFIRMED / STRONG / SPECULATIVE — rather than promoting a guess. `tests/test_spec_traceability.py` fails when a UUID or mask in `crafty.py`, `crafty_data.py`, `qvap.py` or `qvap_frames.py` is missing from the spec it implements. Only CONFIRMED / STRONG features are exposed as entities. The original Crafty is untested on hardware, and of the Venty and Veazy only reading and setting the target temperature have been seen working; say so in the README and CHANGELOG until that changes.
 
 Two layers, deliberately separated:
 

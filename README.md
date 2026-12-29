@@ -21,7 +21,8 @@ Your vaporizer on your dashboard: see the temperature, set it in one tap, and ge
 
 - <ha-icon icon="mdi:check-decagram"></ha-icon> **Volcano Hybrid**: tested on hardware
 - <ha-icon icon="mdi:check-decagram"></ha-icon> **Crafty+**: tested on hardware
-- <ha-icon icon="mdi:flask-outline"></ha-icon> **Crafty, Venty and Veazy**: supported, not yet tested on hardware
+- <ha-icon icon="mdi:flask-outline"></ha-icon> **Venty and Veazy**: reading and setting the temperature seen working, other controls not yet tested
+- <ha-icon icon="mdi:flask-outline"></ha-icon> **Crafty**: supported, not yet tested on hardware
 
 Own a Crafty, Venty or Veazy? [Tell us how it works](https://github.com/SavageNL/home-assistant-volcano-hybrid/issues/new/choose), with its diagnostics download: that is how it becomes tested.
 
@@ -106,7 +107,7 @@ Below firmware V02.51 the Crafty does not expose its settings characteristics, s
 <details>
 <summary><b>Venty / Veazy: every entity</b></summary>
 
-Experimental. A Venty has been seen connecting and reporting its state (firmware V01.11 and V01.13); its controls, and the Veazy altogether, are untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. That Venty reported no current temperature, so the thermostat shows none and *Ready* is what tells you it is at its target. Entities:
+Experimental. A Venty (firmware V01.11 and V01.13) and a Veazy (V01.03) have been seen reporting their state and taking a target temperature; the other controls are untested on hardware. The `climate` entity sets the target temperature and switches the heater; there is no fan, so no fan modes. Neither reported a current temperature, so the thermostat shows none and *Ready* is what tells you it is at its target. Entities:
 - Battery (sensor)
 - Auto off at (sensor, when the heater switches off by itself; unknown while nothing counts down)
 - Auto off countdown (sensor, in seconds; disabled by default, it adds a database row every second)

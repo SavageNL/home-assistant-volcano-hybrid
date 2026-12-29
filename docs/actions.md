@@ -19,8 +19,8 @@ action never waits for the device to cool down.
 
 A Venty or Veazy that reports no current temperature is judged by its own "setpoint
 reached" signal instead, once that has held for 5 seconds. `tolerance` has no effect
-then. After an increase of the target the signal may still be set from before, and then the
-wait ends too early: a Venty kept it set all the way from 188 to 200 °C.
+then. After an increase of the target by a few degrees the signal may still be set from
+before, and then the wait simply ends after those 5 seconds.
 
 The wait ends without reaching the target when:
 

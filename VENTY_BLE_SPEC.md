@@ -5,8 +5,8 @@ Energy. The vendor calls this protocol family *Qvap* in its code and the two dev
 it entirely; the few places they differ are called out. Written up the same way as
 [`VOLCANO_BLE_SPEC.md`](VOLCANO_BLE_SPEC.md) and [`CRAFTY_BLE_SPEC.md`](CRAFTY_BLE_SPEC.md).
 
-This is a **desk decode**, checked against diagnostics downloads from one real Venty (§2.4, §2.5).
-Nobody involved in this integration owns either device; every claim carries a tag saying
+This is a **desk decode**, checked against diagnostics downloads from one real Venty and
+one real Veazy (§2.4, §2.5). Nobody involved in this integration owns either device; every claim carries a tag saying
 where it came from.
 
 | Tag | Meaning |
@@ -144,12 +144,13 @@ recorded in snb-ble 0.1.25), for example
 That is 16 bytes: target 180 °C, heater on, no settings2. It fits the download above. That
 these devices never report a current temperature is therefore STRONG for the Venty on V01.11.
 **Confirmed on V01.13** by our own raw frames: all 259 status frames in the later downloads
-in issue #112 have `0x8000` there, while heating up, at the target and in boost. The Veazy
-has not been seen.
+in issue #112 have `0x8000` there, while heating up, at the target and in boost. **The Veazy
+is the same**: all 76 status frames of one on V01.03 have it too.
 
 Without a reading a client has only settings bit 1 to tell whether the device is at its
-target, and that bit is a poor stand-in after a target increase (§2.5). The integration wants
-it to hold for 5 s before it ends a wait, which does not help against a bit that never clears.
+target, and that bit can stay set through a small target increase (§2.5). The integration wants
+it to hold for 5 s before it ends a wait. That covers the stale bit in the first reply to a
+write, and gives a small increase, which may never clear it, some time to be reached.
 
 The same download bears out the `0x02` string decode (`V01.11`, `B01.11`), replies to
 `0x01`, `0x02`, `0x04`, `0x05`, `0x06` and `0x1D`, and the control characteristic taking both
@@ -158,22 +159,44 @@ write was observed.
 
 ### 2.5 What a heat-up, target changes and a boost look like
 
-From the `0x01` frames of one Venty on V01.13 (issue #112), covering six minutes, all changes
-made on the device:
+From the `0x01` frames of one Venty on V01.13 and one Veazy on V01.03 (issue #112), with changes
+made both on the device and over Bluetooth:
 
-- **Setpoint reached** (settings bit 1) was clear during the heat-up and set at its end. It
-  then stayed set for good: through an increase from 188 to 200 °C in steps of at most 4 °C
-  between two frames, and through the 5 °C jump of a boost. Whether one large increase, a
-  target written over Bluetooth, or off/on clears it is unknown.
+- **Setpoint reached** (settings bit 1) was clear during the heat-up and set at its end. A
+  large increase clears it, a small one may not:
+
+  | Increase of the reported target | Venty | Veazy |
+  |---|---|---|
+  | 1–4 °C, buttons | stayed set | not seen |
+  | 5 °C, boost | stayed set (twice) | cleared, set again within 2–3 s |
+  | 10 °C, boost to superboost | cleared, set again within 2–3 s | cleared, set again within 5 s |
+  | 15 °C, over Bluetooth | cleared, set again after about 4 s | cleared, set again after about 7 s |
+
+  It stays set while the heater is off, and clears when the heater switches on (seen on the
+  Venty).
+- **The reply to a write is ahead of the device.** It has the new target or heater mode, but
+  still the old setpoint bit and countdown; those follow within the next poll. So right after
+  a write *setpoint reached* describes the old target. The changes made with the buttons
+  arrived complete in one frame.
 - **Auto-off countdown** (bytes 9–10) stood still at 119 during the heat-up, counted down
   once a second after it, and went back to 119 on every target change and on the start of a
   boost, but not on its end. It also went back to 119 at other moments and then held for a
   few seconds, presumably while the owner was drawing.
 - **Target** (bytes 4–5) *includes the boost* while the heater mode is `2`: it went from 188
   to 193 °C, with a boost offset of 5, in the same frame as the mode went from `1` to `2`,
-  and back to 188 with the mode. One boost was seen, and no superboost.
+  and back to 188 with the mode. In superboost (mode `3`) it includes **both offsets**: with
+  boost 5 and superboost 10, the Veazy went from 190 to 195 to 205 °C, and the Venty from 195
+  to 200 to 210 °C (which is also its maximum). Both entered superboost from a boost; entering
+  it directly, and leaving it, were not seen.
+- **Target changed on the device** (settings bit 4) was set by the buttons, a boost included,
+  and cleared by a target written over Bluetooth, on both devices.
+- **Settings bit 7** (`0x80`) was set in every frame of both devices. Its meaning is unknown.
+- **Charger connected** (byte 13) was `3` on a charging Venty, not `1`.
 
-These frames were 18 bytes long, settings2 included.
+A target written over Bluetooth was taken by both devices. The Venty's heater going on showed
+the same half-updated first frame as those writes, so that was most likely a write as well.
+
+These frames were 18 bytes long, settings2 included, on both devices.
 
 ---
 
@@ -315,13 +338,12 @@ SPECULATIVE. A client should skip 6 and 9.
 
 Limits used by the app (CONFIRMED): target 40–210 °C, boost and superboost offsets 1–99 °C,
 brightness 1–9. In boost mode the reported target **already is** the effective one, `base
-target + boost` (seen on a Venty on V01.13, §2.5): do not add the boost again. This differs
-from reactive-volcano-app, which adds it; the vendor app's own arithmetic is inconsistent. What
-superboost adds — `superboost` alone, or `boost + superboost` — is SPECULATIVE; the two
-community projects disagree with the vendor app's arithmetic and with each other. Report the
-three raw values and the mode rather than a computed effective temperature until this is
-observed. The integration shows the base target: it subtracts the boost in boost mode, and
-holds the last known target in superboost and at the 210 °C limit. It sends an unconfirmed
+target + boost`, and in superboost `base target + boost + superboost` (seen on a Venty and a
+Veazy, §2.5): do not add the offsets again. This differs from reactive-volcano-app, which adds
+the boost; the vendor app's own arithmetic is inconsistent. Whether superboost adds the same when
+it is not entered from a boost is not seen. The integration shows the base target: it subtracts
+the boost in boost mode, and holds the last known target in superboost and at the 210 °C limit.
+Only when it has none, connecting during a superboost, does it subtract both offsets. It sends an unconfirmed
 target again only after the boost.
 
 ---
@@ -345,13 +367,10 @@ that has since gone off still applies; so does treating bootloader mode (§3.1) 
 1. Whether the device notifies `0x01` on its own (§1.2). Connect, send the init sequence, stop
    polling, change the temperature on the device: does a frame arrive?
 2. Mask `0x10` (auto-off countdown write) and heater modes `2`/`3` over BLE (§2.2).
-3. What superboost adds to the target (§5). Read `0x01` in each mode with known offsets.
-4. Frame bytes 12, 18, 19 of `0x01`, and 8–10 of `0x02`.
-5. Whether the Veazy also has `0x8000` in bytes 2–3 of `0x01` (§2.4), and on both devices
-   whether settings bit 1 clears on one large target increase written over Bluetooth, and on
-   off/on (§2.5): do those, then download the diagnostics within five minutes. What a target
-   written during a boost sets, the base or the effective one, shows up the same way.
-   `frames.status_history` in it
+3. Whether superboost adds both offsets when it is not entered from a boost (§2.5).
+4. Frame bytes 12, 18, 19 and settings bit 7 of `0x01`, and 8–10 of `0x02`.
+5. What a target written during a boost sets, the base or the effective one: do it, then
+   download the diagnostics within five minutes. `frames.status_history` in it
    holds every changed `0x01` frame, raw, with how many seconds before the download it was
    first seen.
 6. Whether the advertisement carries manufacturer id `1736` (§1) — decides whether a
