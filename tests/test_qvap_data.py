@@ -248,10 +248,58 @@ def test_a_boost_leaves_the_target_alone() -> None:
 def test_a_boosted_target_that_cannot_be_worked_out() -> None:
     """In superboost, or cut off at the top, the last known target stands."""
     data: VentyData = FakeDevice(DeviceFamily.VENTY).data
+    # Nothing is known yet: both offsets come off, 5 and 20.
     data.apply_status(_status(target_temp=208, boost=5, heater_mode=3))
-    assert data.set_temp == 208  # nothing better is known yet
+    assert data.set_temp == 183
     data.apply_status(_status(target_temp=207, boost=5, heater_mode=1))
     data.apply_status(_status(target_temp=210, boost=5, heater_mode=2))
     assert data.set_temp == 207
     data.apply_status(_status(target_temp=209, boost=5, heater_mode=3))
     assert data.set_temp == 207
+
+
+@pytest.mark.parametrize(
+    ("family", "target", "frames"),
+    [
+        (
+            DeviceFamily.VENTY,
+            195,
+            [
+                "010000809e07050a377700010000ea000100",
+                "01000080d007050a377700020000fa000100",
+                "010000803408050a367700030000f8000100",
+                "010000803408050a366c00030000fa000100",
+            ],
+        ),
+        (
+            DeviceFamily.VEAZY,
+            190,
+            [
+                "010000806c07050a265700010000aa000000",
+                "010000809e07050a267700020000b8000000",
+                "010000800208050a267700030000b8000000",
+                "010000800208050a256f00030000ba000000",
+            ],
+        ),
+    ],
+)
+def test_boost_then_superboost_as_recorded(
+    family: DeviceFamily, target: int, frames: list[str]
+) -> None:
+    """The target stands through a boost and a superboost (#112, spec §2.5)."""
+    data = FakeDevice(family).data
+    for frame in frames:
+        data.apply_status(f.parse_status(bytes.fromhex(frame)))
+        assert data.set_temp == target
+        assert data.current_temp is None
+        assert data.boost_visualization is True
+    assert data.superboost_mode is True
+    assert data.reached_without_reading is True
+
+
+def test_superboost_seen_first_on_a_veazy() -> None:
+    """Connecting during a superboost still gives the base target (spec §2.5)."""
+    data = FakeDevice(DeviceFamily.VEAZY).data
+    frame = bytes.fromhex("010000800208050a256f00030000ba000000")
+    data.apply_status(f.parse_status(frame))
+    assert data.set_temp == 190
