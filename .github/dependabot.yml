@@ -28,3 +28,6 @@ updates:
       - dependency-name: "habluetooth"
       - dependency-name: "bleak"
       - dependency-name: "bleak-retry-connector"
+      # Deliberately unpinned in requirements-latest.txt, which always installs
+      # the newest release; its floor only keeps out an unrelated old project
+      - dependency-name: "pytest-homeassistant"
